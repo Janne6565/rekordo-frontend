@@ -134,7 +134,10 @@ function Entry({
        */}
       {isAboutARecord(entry) &&
         (count > 1 && (entry.collapsedCovers ?? []).length > 0 ? (
-          <CoverStack covers={entry.collapsedCovers ?? []} />
+          <CoverStack
+            covers={entry.collapsedCovers ?? []}
+            more={count - Math.min(3, (entry.collapsedCovers ?? []).length)}
+          />
         ) : (
           // A burst whose sleeves all 404 has no stack to fan, and an empty grey rectangle
           // is the same nothing this row just stopped drawing. The head's own tile, which
@@ -303,9 +306,12 @@ function Cover({
 }
 
 /** The little fan of sleeves beside a collapsed burst. */
-function CoverStack({ covers }: { readonly covers: readonly string[] }) {
+function CoverStack({
+  covers,
+  more,
+}: { readonly covers: readonly string[]; readonly more: number }) {
   return (
-    <div className="flex h-10 w-12 flex-none">
+    <div className="relative flex h-10 w-12 flex-none">
       {covers.slice(0, 3).map((url, index) => (
         <div
           key={url}
@@ -315,6 +321,12 @@ function CoverStack({ covers }: { readonly covers: readonly string[] }) {
           <ReleaseArt release={{ coverArtUrl: url }} className="h-full w-full" loading="lazy" />
         </div>
       ))}
+      {/* How many more the fan leaves out, so seven never reads as three. */}
+      {more > 0 && (
+        <span className="absolute -right-1 -bottom-1.5 z-10 flex h-[18px] min-w-[22px] items-center justify-center rounded-full border border-line bg-paper px-1.5 font-mono text-[10px] font-medium text-ink-muted">
+          +{more}
+        </span>
+      )}
     </div>
   );
 }

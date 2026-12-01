@@ -114,4 +114,15 @@ describe("ActivityFeed", () => {
 
     expect(screen.getByText(/Fleetwood Mac/)).toBeTruthy();
   });
+
+  it("says how many more a burst holds than its fan of covers shows", () => {
+    render(
+      <ActivityFeed
+        entries={[burst({ copyCount: 7, collapsedCovers: ["a", "b", "c"] })]}
+        loading={false}
+      />,
+    );
+
+    expect(screen.getByText("+4")).toBeTruthy();
+  });
 });

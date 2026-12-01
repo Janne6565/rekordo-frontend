@@ -2,9 +2,13 @@ import type { ActivityEntryDto } from "@/api/generated/rekordoAPI.schemas";
 import { ReleaseArt } from "@/components/ReleaseArt";
 import { Skeleton } from "@/components/ui";
 import { formatRelativeTime } from "@/domain/relativeTime";
+import { ActivityDialog } from "@/features/friends/ActivityDialog";
 import { Avatar } from "@/features/friends/Avatar";
+import { itemsOf, totalOf } from "@/features/friends/activityItems";
 import { FORMAT_LABELS } from "@janne6565/rekordo-shared";
 import { Link } from "@tanstack/react-router";
+import i18n from "i18next";
+import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
 /**
@@ -18,6 +22,7 @@ export function ActivityFeed({
   loading,
 }: { readonly entries: readonly ActivityEntryDto[]; readonly loading: boolean }) {
   const { t, i18n } = useTranslation();
+  const [open, setOpen] = useState<ActivityEntryDto | null>(null);
 
   if (loading) {
     return (
@@ -50,20 +55,41 @@ export function ActivityFeed({
           </h2>
           <div className="flex flex-col gap-2">
             {rows.map((entry) => (
-              <Entry key={entry.id} entry={entry} />
+              <Entry key={entry.id} entry={entry} onOpen={() => setOpen(entry)} />
             ))}
           </div>
         </section>
       ))}
+      {open !== null && (
+        <ActivityDialog
+          entry={open}
+          sentence={
+            <Sentence
+              entry={open}
+              name={open.actor?.displayName ?? open.actor?.handle ?? ""}
+              count={totalOf(open)}
+            />
+          }
+          dayLabel={(at) => dayLabelOf(at, i18n.language)}
+          onClose={() => setOpen(null)}
+        />
+      )}
     </div>
   );
 }
 
-function Entry({ entry }: { readonly entry: ActivityEntryDto }) {
+function Entry({
+  entry,
+  onOpen,
+}: { readonly entry: ActivityEntryDto; readonly onOpen: () => void }) {
   const { t, i18n } = useTranslation();
   const name = entry.actor?.displayName ?? entry.actor?.handle ?? "";
-  const count = entry.copyCount ?? 1;
+  const count = totalOf(entry);
   const handle = entry.actor?.handle ?? "";
+  // Every line about a record opens the detail dialog; an accepted request has no record
+  // and goes straight to the person.
+  const opensDialog = isAboutARecord(entry) || count > 1;
+  const titles = count > 1 ? titlesLine(entry, count) : null;
 
   const body = (
     <>
@@ -73,24 +99,24 @@ function Entry({ entry }: { readonly entry: ActivityEntryDto }) {
           <Sentence entry={entry} name={name} count={count} />
         </p>
         <p className="mt-0.5 truncate text-[11.5px] text-ink-muted">
-          {[
-            entry.artistName,
-            entry.format ? FORMAT_LABELS[entry.format] : undefined,
-            entry.year?.toString(),
-            entry.occurredAt
-              ? formatRelativeTime(new Date(entry.occurredAt).getTime(), i18n.language)
-              : undefined,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
+          {titles ??
+            [
+              entry.artistName,
+              entry.format ? FORMAT_LABELS[entry.format] : undefined,
+              entry.year?.toString(),
+              entry.occurredAt
+                ? formatRelativeTime(new Date(entry.occurredAt).getTime(), i18n.language)
+                : undefined,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
         </p>
         {/*
-         * What the row does, written out. The feed carries a few sleeves from a collapsed
-         * line and no copy ids, so there is nothing to open that is exactly these eight —
-         * but the destination below is their shelf, sorted newest first, which puts them at
-         * the top of it. Plain text, not a link of its own: the whole row is the link now.
+         * What the row does, written out. A line about a record opens the detail dialog,
+         * which lists exactly these records and links on to their shelf or wishlist.
+         * Plain text, not a link of its own: the whole row is the target.
          */}
-        {handle !== "" && (
+        {(handle !== "" || opensDialog) && (
           <span className="mt-1 inline-block text-[11.5px] font-medium text-accent">
             {count > 1
               ? t("friends.seeAll", { count })
@@ -120,6 +146,18 @@ function Entry({ entry }: { readonly entry: ActivityEntryDto }) {
 
   const shell =
     "flex items-start gap-3 rounded-xl border border-line bg-surface px-3.5 py-3 no-underline";
+
+  if (opensDialog) {
+    return (
+      <button
+        type="button"
+        onClick={onOpen}
+        className={`${shell} w-full text-left transition-colors hover:border-ink-subtle hover:bg-canvas`}
+      >
+        {body}
+      </button>
+    );
+  }
 
   /*
    * An entry whose actor never claimed a handle has nowhere to go — there is no page for a
@@ -170,6 +208,24 @@ function destinationOf(entry: ActivityEntryDto): "wishlist" | "shelf" | "profile
  * The line itself. Written with Trans rather than assembled from fragments so that German
  * can put the name, the verb and the title in German order.
  */
+/**
+ * The second line of a grouped entry: the first two titles and how many more.
+ *
+ * It used to repeat the first record's artist and format, which read as if every record
+ * in the burst were that artist on that format. A server older than the detail dialog
+ * sends no titles, and the line then keeps that old meta rather than showing nothing.
+ */
+function titlesLine(entry: ActivityEntryDto, count: number): string | null {
+  const titles = itemsOf(entry)
+    .map((item) => item.title)
+    .filter((title): title is string => Boolean(title))
+    .slice(0, 2);
+  if (titles.length === 0) return null;
+  const more = count - titles.length;
+  const joined = titles.join(", ");
+  return more > 0 ? i18n.t("friends.titlesMore", { titles: joined, count: more }) : joined;
+}
+
 function Sentence({
   entry,
   name,
@@ -289,6 +345,16 @@ function groupByDay(
     days.set(label, [...(days.get(label) ?? []), entry]);
   }
   return [...days.entries()];
+}
+
+/** The dialog's day: worded the way the feed's own day headings are. */
+function dayLabelOf(at: Date, language: string): string {
+  const stamp = at.toDateString();
+  if (stamp === new Date().toDateString()) return labelFor("today", language);
+  if (stamp === new Date(Date.now() - 86_400_000).toDateString()) {
+    return labelFor("yesterday", language);
+  }
+  return at.toLocaleDateString(language, { day: "numeric", month: "long" });
 }
 
 function labelFor(which: "today" | "yesterday", language: string): string {

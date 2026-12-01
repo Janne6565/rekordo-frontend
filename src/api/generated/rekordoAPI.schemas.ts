@@ -1011,6 +1011,39 @@ export type ActivityEntryDtoCollapsedCovers = string[] | null;
 
 export type ActivityEntryDtoByViewer = boolean | null;
 
+export type ActivityItemDtoSubjectId = string | null;
+
+export type ActivityItemDtoTitle = string | null;
+
+export type ActivityItemDtoArtistName = string | null;
+
+export type ActivityItemDtoReleaseId = string | null;
+
+export type ActivityItemDtoFormat = 'VINYL' | 'CD' | 'CASSETTE' | 'DIGITAL' | 'OTHER' | null;
+
+export type ActivityItemDtoYear = number | null;
+
+export type ActivityItemDtoCoverArtUrl = string | null;
+
+export type ActivityItemDtoOccurredAt = string | null;
+
+export interface ActivityItemDto {
+  subjectId?: ActivityItemDtoSubjectId;
+  title?: ActivityItemDtoTitle;
+  artistName?: ActivityItemDtoArtistName;
+  releaseId?: ActivityItemDtoReleaseId;
+  format?: ActivityItemDtoFormat;
+  year?: ActivityItemDtoYear;
+  coverArtUrl?: ActivityItemDtoCoverArtUrl;
+  occurredAt?: ActivityItemDtoOccurredAt;
+}
+
+export type ActivityEntryDtoItems = ActivityItemDto[] | null;
+
+export type ActivityEntryDtoHiddenCount = number | null;
+
+export type ActivityEntryDtoWishedSince = string | null;
+
 export interface ActivityEntryDto {
   id?: ActivityEntryDtoId;
   type?: ActivityEntryDtoType;
@@ -1025,6 +1058,9 @@ export interface ActivityEntryDto {
   copyCount?: ActivityEntryDtoCopyCount;
   collapsedCovers?: ActivityEntryDtoCollapsedCovers;
   byViewer?: ActivityEntryDtoByViewer;
+  items?: ActivityEntryDtoItems;
+  hiddenCount?: ActivityEntryDtoHiddenCount;
+  wishedSince?: ActivityEntryDtoWishedSince;
 }
 
 export type ActivityFeedDtoEntries = ActivityEntryDto[] | null;

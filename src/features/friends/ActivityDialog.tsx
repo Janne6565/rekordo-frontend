@@ -6,7 +6,7 @@ import { formatBreakdown, itemsOf, totalOf } from "@/features/friends/activityIt
 import { FORMAT_LABELS } from "@janne6565/rekordo-shared";
 import { useNavigate } from "@tanstack/react-router";
 import i18n from "i18next";
-import { Check, ChevronRight, EyeOff, Heart, LibraryBig, X } from "lucide-react";
+import { ChevronRight, EyeOff, Heart, LibraryBig, X } from "lucide-react";
 import { type ReactNode, useId } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -271,20 +271,10 @@ function Single({
 
   return (
     <div className="flex flex-none flex-col items-center px-5 pt-2.5 pb-[26px] text-center">
-      <div className="relative">
-        <ReleaseArt
-          release={{ coverArtUrl: item.coverArtUrl ?? null, format: item.format ?? undefined }}
-          className="h-[184px] w-[184px] rounded-[5px]"
-        />
-        {fulfilled && (
-          <span
-            aria-hidden
-            className="absolute -right-[9px] -bottom-[9px] flex h-[30px] w-[30px] items-center justify-center rounded-full bg-accent text-white shadow-[0_0_0_3px_var(--color-paper)]"
-          >
-            <Check size={15} strokeWidth={2.4} />
-          </span>
-        )}
-      </div>
+      <ReleaseArt
+        release={{ coverArtUrl: item.coverArtUrl ?? null, format: item.format ?? undefined }}
+        className="h-[184px] w-[184px] rounded-[5px]"
+      />
       <p className="mt-5 font-serif text-[26px] leading-[1.15] text-balance text-ink">
         {item.title}
       </p>

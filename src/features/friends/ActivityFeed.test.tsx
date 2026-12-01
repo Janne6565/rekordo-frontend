@@ -2,13 +2,62 @@
 import "@/i18n/config";
 import type { ActivityEntryDto } from "@/api/generated/rekordoAPI.schemas";
 import { ActivityFeed } from "@/features/friends/ActivityFeed";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children, ...rest }: { readonly children: ReactNode }) => <a {...rest}>{children}</a>,
+  useNavigate: () => vi.fn(),
 }));
+
+beforeAll(() => {
+  // jsdom has no modal dialogs; the open attribute is all the tests need.
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close = function close() {
+    this.removeAttribute("open");
+  };
+});
+
+function burst(overrides: Partial<ActivityEntryDto> = {}): ActivityEntryDto {
+  const now = Date.now();
+  return {
+    id: "b-1",
+    type: "COPY_ADDED",
+    actor: { id: "p-2", handle: "anna", displayName: "Anna" },
+    title: "Rumours",
+    artistName: "Fleetwood Mac",
+    format: "VINYL",
+    occurredAt: new Date(now).toISOString(),
+    copyCount: 3,
+    items: [
+      {
+        subjectId: "c-1",
+        title: "Rumours",
+        artistName: "Fleetwood Mac",
+        format: "VINYL",
+        occurredAt: new Date(now).toISOString(),
+      },
+      {
+        subjectId: "c-2",
+        title: "Blue",
+        artistName: "Joni Mitchell",
+        format: "VINYL",
+        occurredAt: new Date(now - 60_000).toISOString(),
+      },
+      {
+        subjectId: "c-3",
+        title: "Hounds of Love",
+        artistName: "Kate Bush",
+        format: "CD",
+        occurredAt: new Date(now - 120_000).toISOString(),
+      },
+    ],
+    ...overrides,
+  };
+}
 
 function acceptedBy(byViewer: boolean): ActivityEntryDto {
   return {
@@ -35,5 +84,34 @@ describe("ActivityFeed", () => {
 
     expect(screen.getByText(/^You accepted/)).toBeTruthy();
     expect(screen.getByText("Marta Knopf")).toBeTruthy();
+  });
+
+  it("names the first titles of a burst instead of the first record's artist", () => {
+    render(<ActivityFeed entries={[burst()]} loading={false} />);
+
+    expect(screen.getByText("Rumours, Blue and 1 more")).toBeTruthy();
+  });
+
+  it("counts records hidden since in the line and in the dialog", () => {
+    render(<ActivityFeed entries={[burst({ hiddenCount: 2 })]} loading={false} />);
+
+    expect(screen.getAllByText(/added 5 copies/).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", { name: /added 5 copies/ }));
+    expect(screen.getByText("2 records are no longer shared")).toBeTruthy();
+  });
+
+  it("lists every record of a burst in the dialog", () => {
+    render(<ActivityFeed entries={[burst()]} loading={false} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /added 3 copies/ }));
+
+    expect(screen.getByText("Hounds of Love")).toBeTruthy();
+    expect(screen.getByText("Kate Bush")).toBeTruthy();
+  });
+
+  it("keeps the old meta line for a burst from a server without items", () => {
+    render(<ActivityFeed entries={[burst({ items: undefined })]} loading={false} />);
+
+    expect(screen.getByText(/Fleetwood Mac/)).toBeTruthy();
   });
 });

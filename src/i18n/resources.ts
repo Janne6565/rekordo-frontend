@@ -3,6 +3,18 @@ const enCommon = {
     name: "Rekordo",
     tagline: "Your records, tapes, discs and files in one place.",
   },
+  /** What the document head says: the browser tab, search results and link previews. */
+  meta: {
+    homeTitle: "Rekordo · Catalogue your vinyl, CD and tape collection",
+    description:
+      "Rekordo keeps your records, tapes, CDs and digital releases in one place. Catalogue your collection, track a wishlist and share your shelf with friends. Free on the web and on iPhone.",
+    profileDescription: "The record collection {{handle}} shares on Rekordo.",
+    legal: {
+      impressum: "Legal notice",
+      privacy: "Privacy policy",
+      terms: "Terms of use",
+    },
+  },
   nav: {
     library: "Library",
     wishlist: "Wishlist",
@@ -1513,6 +1525,17 @@ const deCommon: CommonSchema = {
   app: {
     name: "Rekordo",
     tagline: "Deine Platten, Kassetten, CDs und Dateien an einem Ort.",
+  },
+  meta: {
+    homeTitle: "Rekordo · Deine Platten-, CD- und Kassettensammlung katalogisieren",
+    description:
+      "Rekordo hält deine Platten, Kassetten, CDs und digitalen Releases an einem Ort. Katalogisiere deine Sammlung, führe eine Wunschliste und teile dein Regal mit Freunden. Kostenlos im Web und auf dem iPhone.",
+    profileDescription: "Die Plattensammlung, die {{handle}} auf Rekordo teilt.",
+    legal: {
+      impressum: "Impressum",
+      privacy: "Datenschutzerklärung",
+      terms: "Nutzungsbedingungen",
+    },
   },
   nav: {
     library: "Sammlung",

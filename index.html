@@ -3,14 +3,84 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Rekordo</title>
+    <!--
+      The defaults for every page, and the only head crawlers that do not run scripts ever
+      see (link previews, most of Bing's first pass). Google renders the app, and
+      src/seo/PageMetaSync.tsx then rewrites the title, description, robots and canonical
+      tags per route: indexable pages get a canonical link, everything else gets noindex.
+    -->
+    <title>Rekordo · Catalogue your vinyl, CD and tape collection</title>
+    <meta
+      name="description"
+      content="Rekordo keeps your records, tapes, CDs and digital releases in one place. Catalogue your collection, track a wishlist and share your shelf with friends. Free on the web and on iPhone."
+    />
+    <meta name="application-name" content="Rekordo" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#191713" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Rekordo" />
+    <meta property="og:title" content="Rekordo · Catalogue your vinyl, CD and tape collection" />
+    <meta
+      property="og:description"
+      content="Rekordo keeps your records, tapes, CDs and digital releases in one place. Catalogue your collection, track a wishlist and share your shelf with friends."
+    />
+    <meta property="og:url" content="https://rekordo.de/" />
+    <meta property="og:image" content="https://rekordo.de/apple-touch-icon.png" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="de_DE" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Rekordo · Catalogue your vinyl, CD and tape collection" />
+    <meta
+      name="twitter:description"
+      content="Rekordo keeps your records, tapes, CDs and digital releases in one place. Catalogue your collection, track a wishlist and share your shelf with friends."
+    />
+
+    <!-- A data block, not a script: the CSP's script-src does not apply to it. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://rekordo.de/#website",
+            "name": "Rekordo",
+            "url": "https://rekordo.de/",
+            "inLanguage": ["en", "de"]
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://rekordo.de/#app",
+            "name": "Rekordo",
+            "url": "https://rekordo.de/",
+            "description": "Catalogue your vinyl records, CDs, cassettes and digital releases, keep a wishlist and share your shelf with friends.",
+            "applicationCategory": "LifestyleApplication",
+            "operatingSystem": "Web, iOS",
+            "browserRequirements": "Requires JavaScript",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+            "sameAs": ["https://apps.apple.com/app/id6805122251"]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>Rekordo</h1>
+      <p>
+        Rekordo keeps your records, tapes, CDs and digital releases in one place: catalogue your
+        collection, track a wishlist and share your shelf with friends. It needs JavaScript to
+        run.
+      </p>
+      <p>
+        <a href="/legal/impressum">Impressum</a> ·
+        <a href="/legal/datenschutz">Datenschutz</a> ·
+        <a href="/legal/nutzungsbedingungen">Nutzungsbedingungen</a>
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

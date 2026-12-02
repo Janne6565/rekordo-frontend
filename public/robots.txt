@@ -1,0 +1,9 @@
+# Rekordo. Pages that only make sense in one person's browser are marked noindex by the
+# app itself, so they are not blocked here: a crawler has to be allowed to fetch a page to
+# read its noindex.
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /faro/
+
+Sitemap: https://rekordo.de/sitemap.xml

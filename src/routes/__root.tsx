@@ -2,6 +2,7 @@ import { SignInConflictGate } from "@/features/auth/SignInConflict";
 import { UndoProvider } from "@/features/detail/UndoDelete";
 import { ConsentSlip } from "@/features/diagnostics";
 import { NotFoundPage } from "@/features/notFound/NotFoundPage";
+import { PageMetaSync } from "@/seo/PageMetaSync";
 import { Outlet, createRootRoute } from "@tanstack/react-router";
 
 export const Route = createRootRoute({
@@ -13,6 +14,8 @@ export const Route = createRootRoute({
     // returns to the library, so the six seconds in which it can be taken back have to
     // outlive the route that started them.
     <UndoProvider>
+      {/* Title, description, robots and canonical for whatever path is showing. */}
+      <PageMetaSync />
       <Outlet />
       {/*
        * Above the router too, and for a stronger reason (29): the sign-in conflict is a

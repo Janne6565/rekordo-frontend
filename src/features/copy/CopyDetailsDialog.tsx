@@ -8,6 +8,7 @@ import {
   useModalRefused,
 } from "@/components/ui";
 import { CHOOSABLE_FORMATS } from "@/domain/formats";
+import { RatingInput } from "@/features/copy/RatingInput";
 import { useCopyDetailsLogic } from "@/features/copy/useCopyDetailsLogic";
 import { ConditionScale } from "@/features/detail/ConditionScale";
 import { PhotoManager } from "@/features/photos/PhotoManager";
@@ -16,7 +17,7 @@ import { Tracklist } from "@/features/tracklist/Tracklist";
 import { cn } from "@/lib/utils";
 import type { Format } from "@janne6565/rekordo-shared";
 import { FORMAT_LABELS } from "@janne6565/rekordo-shared";
-import { Calendar, Eye, EyeOff, HardDrive, Star } from "lucide-react";
+import { Calendar, Eye, EyeOff, HardDrive } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -311,29 +312,10 @@ export function CopyDetailsDialog({
                 <legend className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-subtle">
                   {t("copyDetails.rating")}
                 </legend>
-                <div className="flex h-10 items-center gap-1">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      type="button"
-                      // Pressing the current rating clears it — otherwise a mis-tap sticks.
-                      onClick={() =>
-                        logic.set("rating", logic.fields.rating === star ? null : star)
-                      }
-                      aria-label={t("editor.rate", { count: star })}
-                      aria-pressed={star <= (logic.fields.rating ?? 0)}
-                    >
-                      <Star
-                        size={19}
-                        strokeWidth={1.5}
-                        className={
-                          star <= (logic.fields.rating ?? 0) ? "text-accent" : "text-ink/20"
-                        }
-                        fill={star <= (logic.fields.rating ?? 0) ? "currentColor" : "none"}
-                      />
-                    </button>
-                  ))}
-                </div>
+                <RatingInput
+                  value={logic.fields.rating}
+                  onChange={(rating) => logic.set("rating", rating)}
+                />
               </fieldset>
             </div>
 

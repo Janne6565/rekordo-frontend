@@ -1,4 +1,5 @@
 import { ReleaseArt } from "@/components/ReleaseArt";
+import { StarGlyphs } from "@/components/StarGlyphs";
 import { Modal, ModalClose, useModalDismiss } from "@/components/ui/Modal";
 import { useCoverPhotos } from "@/features/photos/useCoverPhotos";
 import { RollWheel } from "@/features/roll/RollWheel";
@@ -485,8 +486,6 @@ function Result({
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const rating = picked.copy.rating === null ? 0 : Math.min(5, Math.round(picked.copy.rating));
-
   return (
     <div className="mt-5 flex flex-col gap-4 sm:mt-5.5 sm:flex-row sm:gap-6">
       <div className="aspect-[1.2] w-full flex-none sm:h-60 sm:w-72">
@@ -516,12 +515,11 @@ function Result({
             {picked.copy.condition === null ? "—" : CONDITION_LABELS[picked.copy.condition]}
           </Fact>
           <Fact label={t("roll.factRating")}>
-            {rating === 0 ? (
+            {picked.copy.rating === null || picked.copy.rating <= 0 ? (
               "—"
             ) : (
-              <span className="text-[15px] leading-none tracking-[1px]">
-                <span className="text-accent">{"★".repeat(rating)}</span>
-                <span className="text-ink/18">{"☆".repeat(5 - rating)}</span>
+              <span className="text-[15px] leading-none [--star-gap:1px]">
+                <StarGlyphs rating={picked.copy.rating} hollow="text-ink/18" />
               </span>
             )}
           </Fact>

@@ -7,7 +7,7 @@ import { store as reduxStore } from "@/store";
 import type { Hlc, Release } from "@janne6565/rekordo-shared";
 import { createCopy, createPhoto, hlcInitial, hlcTick } from "@janne6565/rekordo-shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, renderHook, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import Dexie from "dexie";
 import { Provider } from "react-redux";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -120,6 +120,39 @@ describe("CopyDetailsDialog", () => {
 
     open();
     await waitFor(() => expect(screen.getByText("Bitches Brew")).toBeDefined());
+  });
+
+  it("gives five stars on the first press, four and a half on the second, and saves that", async () => {
+    open();
+    await waitFor(() => expect(screen.getByText("Bitches Brew")).toBeDefined());
+    const fifth = screen.getByLabelText("Rate 5 out of 5");
+    const fourth = screen.getByLabelText("Rate 4 out of 5");
+
+    fireEvent.click(fifth);
+    expect(fifth.getAttribute("aria-pressed")).toBe("true");
+
+    fireEvent.click(fifth);
+    expect(fifth.getAttribute("aria-pressed")).toBe("mixed");
+    expect(fourth.getAttribute("aria-pressed")).toBe("true");
+
+    fireEvent.click(screen.getByText("Save changes"));
+    await waitFor(async () => expect((await local.getCopy("copy-1"))?.rating).toBe(4.5));
+  });
+
+  it("clears the rating on the third press", async () => {
+    open();
+    await waitFor(() => expect(screen.getByText("Bitches Brew")).toBeDefined());
+    const third = screen.getByLabelText("Rate 3 out of 5");
+
+    const seen = [1, 2, 3].map(() => {
+      fireEvent.click(third);
+      return third.getAttribute("aria-pressed");
+    });
+
+    expect(seen).toEqual(["true", "mixed", "false"]);
+    for (const star of screen.getAllByLabelText(/^Rate \d out of 5$/)) {
+      expect(star.getAttribute("aria-pressed")).toBe("false");
+    }
   });
 
   it("does not write to the query key the detail page reads", async () => {

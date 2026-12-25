@@ -1,6 +1,6 @@
 // Real bundle, because the only text this draws is the spoken label.
-import "@/i18n/config";
 import { TileRating } from "@/components/TileRating";
+import i18n from "@/i18n/config";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -24,6 +24,23 @@ describe("TileRating", () => {
 
     const bar = screen.getByLabelText("Rate 3 out of 5");
     expect(bar.textContent).toBe("★★★☆☆");
+  });
+
+  it("draws a half star between the lit ones and the hollow ones", () => {
+    render(<TileRating rating={3.5} />);
+
+    const [lit, half, hollow] = screen.getByLabelText("Rate 3.5 out of 5").children;
+    expect(lit?.textContent).toBe("★★★");
+    // A hollow star with the left half of a lit one on top.
+    expect(half?.textContent).toBe("☆★");
+    expect(hollow?.textContent).toBe("☆");
+  });
+
+  it("says a half the way the language does", async () => {
+    await i18n.changeLanguage("de");
+    render(<TileRating rating={4.5} />);
+    expect(screen.getByLabelText("4,5 von 5 bewerten")).toBeDefined();
+    await i18n.changeLanguage("en");
   });
 
   it("never draws more than five, whatever the server sends", () => {

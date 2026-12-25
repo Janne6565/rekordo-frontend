@@ -1,6 +1,8 @@
+import { RatingStar } from "@/components/RatingStar";
 import { ReleaseArt } from "@/components/ReleaseArt";
 import { AppShell } from "@/components/layout/AppShell";
 import { Button, buttonClassName } from "@/components/ui";
+import { STARS, starFill } from "@/domain/rating";
 import { CopyDetailsDialog } from "@/features/copy/CopyDetailsDialog";
 import { useDetailLogic } from "@/features/detail/useDetailLogic";
 import { useCollectionStats } from "@/features/library/useLibraryLogic";
@@ -12,7 +14,7 @@ import { markBackNavigation } from "@/lib/motion";
 import type { Copy, Release } from "@janne6565/rekordo-shared";
 import { CONDITION_SHORT, FORMAT_LABELS, copyFormat } from "@janne6565/rekordo-shared";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, CameraOff, LibraryBig, PencilLine, Plus, Star } from "lucide-react";
+import { ArrowLeft, CameraOff, LibraryBig, PencilLine, Plus } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -475,15 +477,8 @@ function PhoneFields({ copy }: { readonly copy: Copy }) {
 function Rating({ rating }: { readonly rating: number | null }) {
   return (
     <span className="flex items-center gap-0.5">
-      {[1, 2, 3, 4, 5].map((star) => (
-        <Star
-          key={star}
-          size={14}
-          strokeWidth={1.5}
-          aria-hidden
-          className={star <= (rating ?? 0) ? "text-accent" : "text-line"}
-          fill={star <= (rating ?? 0) ? "currentColor" : "none"}
-        />
+      {STARS.map((star) => (
+        <RatingStar key={star} fill={starFill(star, rating)} size={14} hollow="text-line" />
       ))}
     </span>
   );

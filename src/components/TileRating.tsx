@@ -1,3 +1,5 @@
+import { StarGlyphs } from "@/components/StarGlyphs";
+import { nearestHalf } from "@/domain/rating";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
@@ -6,7 +8,7 @@ import { useTranslation } from "react-i18next";
  *
  * Glyphs rather than five icon components: at 10px a lucide star is a shape with a stroke
  * width, and five of them per tile across a screenful of records is a lot of SVG for
- * something the eye reads as a bar. Whole stars only — a half at this size is a smudge.
+ * something the eye reads as a bar.
  *
  * An unrated copy draws nothing at all, not five empty stars. Most shelves are rated in
  * patches, and a grid where every third tile carries a row of hollow glyphs reads as a
@@ -28,23 +30,17 @@ export function TileRating({
   const { t } = useTranslation();
   if (rating == null || rating <= 0) return null;
 
-  const filled = Math.min(5, Math.round(rating));
   return (
     <div
       className={cn(
         "flex items-center leading-none",
         size === "tile"
-          ? "mt-[3px] h-[13px] text-[10px] tracking-[1.5px]"
-          : "mt-[5px] h-[15px] text-[12px] tracking-[2px]",
+          ? "mt-[3px] h-[13px] text-[10px] [--star-gap:1.5px]"
+          : "mt-[5px] h-[15px] text-[12px] [--star-gap:2px]",
       )}
-      aria-label={t("editor.rate", { count: filled })}
+      aria-label={t("editor.rate", { count: nearestHalf(rating) })}
     >
-      <span className="text-accent" aria-hidden>
-        {"★".repeat(filled)}
-      </span>
-      <span className="text-ink/20" aria-hidden>
-        {"☆".repeat(5 - filled)}
-      </span>
+      <StarGlyphs rating={rating} hollow="text-ink/20" />
     </div>
   );
 }

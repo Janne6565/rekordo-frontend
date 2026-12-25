@@ -3,6 +3,7 @@ import { ReleaseArt } from "@/components/ReleaseArt";
 import { TileRating } from "@/components/TileRating";
 import { AppShell } from "@/components/layout/AppShell";
 import { Button, PulsingDots, Skeleton } from "@/components/ui";
+import { nearestHalf } from "@/domain/rating";
 import { formatMoney } from "@/features/detail/DetailPage";
 import { Avatar } from "@/features/friends/Avatar";
 import type { DetailFact, SharedDetailItem } from "@/features/friends/SharedDetailModal";
@@ -290,7 +291,7 @@ function copyDetail(
     facts.push({
       key: "rating",
       label: t("profile.detail.rating"),
-      value: t("editor.rate", { count: Math.min(5, Math.round(copy.rating)) }),
+      value: t("editor.rate", { count: nearestHalf(copy.rating) }),
       stars: copy.rating,
     });
   push(

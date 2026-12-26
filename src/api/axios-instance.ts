@@ -39,6 +39,9 @@ export function setRefreshHandler(handler: (() => Promise<string | null>) | null
   refreshHandler = handler;
 }
 
+/** The operator's panel has a session cookie of its own, and no business with this account's. */
+const ADMIN_PATH = "/api/v1/admin";
+
 const AUTH_PATHS = ["/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/refresh"];
 
 export async function customInstance<T>(config: AxiosRequestConfig): Promise<T> {
@@ -50,6 +53,11 @@ export async function customInstance<T>(config: AxiosRequestConfig): Promise<T> 
         ...(token === null ? {} : { Authorization: `Bearer ${token}` }),
       },
     });
+
+  if (config.url?.startsWith(ADMIN_PATH) === true) {
+    const { data } = await send(null);
+    return data as T;
+  }
 
   try {
     const { data } = await send(accessToken);

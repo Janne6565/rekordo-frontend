@@ -1,4 +1,5 @@
 import { type DiagnosticsLevel, readDiagnosticsLevel } from "@/local/diagnosticsConsent";
+import { isAdminPath } from "@/seo/pageMeta";
 import type { Faro, TransportItem } from "@grafana/faro-web-sdk";
 
 /**
@@ -78,6 +79,13 @@ function scrubUrl(url: string): string {
   return url.replace(PATH_ID, ":id");
 }
 
+/** Either while the panel is open, or for an item that was queued while it was. */
+function fromAdminPanel(item: TransportItem): boolean {
+  if (isAdminPath(globalThis.location?.pathname ?? "")) return true;
+  const url = item.meta.page?.url;
+  return url !== undefined && /^https?:\/\/[^/]+\/admin(?:[/?#]|$)/.test(url);
+}
+
 /**
  * The last line of enforcement, on every item.
  *
@@ -87,6 +95,9 @@ function scrubUrl(url: string): string {
  * that got into the payload by some other path.
  */
 export function applyLevel(item: TransportItem): TransportItem | null {
+  // Nothing from the admin panel, at any level: its addresses name other people's accounts,
+  // and none of them was asked.
+  if (fromAdminPanel(item)) return null;
   const level = readDiagnosticsLevel();
   if (level === null || startedAs === null || RANK[level] < RANK[startedAs]) return null;
   if (startedAs === "FULL") return item;

@@ -69,7 +69,9 @@ export const getRelease = (
       );
     }
   /**
- * Read from the mirror, and from MusicBrainz exactly once per release — the upstream is paced at one request per second, so a detail sheet that re-asked on every open would queue behind every search in the app. Numbering is the catalogue's own and is never recomputed: a double LP reads A1 through D6. Durations are milliseconds and are routinely absent for individual tracks. A track carries an artist only where it differs from the release's, which is a compilation and nothing else.
+ * Read from the mirror, and from MusicBrainz or Discogs exactly once per release — both are paced at about one request per second, so a detail sheet that re-asked on every open would queue behind every search in the app. Numbering is the catalogue's own and is never recomputed: a double LP reads A1 through D6. Durations are milliseconds and are routinely absent for individual tracks. A track carries an artist only where it differs from the release's, which is a compilation and nothing else.
+
+An Apple Music album (`applemusic:<id>`, which is what a copy picked from the album search names when no pressing was chosen) is read from Apple instead: one medium per disc, numbered 1..n, with no medium format. The same goes for any other album id, and for a pressing whose own catalogue lists no titles, where Apple has an album of the same artist and title.
 
 A release with no tracklist is still a 200: `unavailableReason` says why, and the count the mirror already knew comes back with it, because the sheet states that count whether or not the titles ever arrive. Those reasons are permanent and offer nothing to retry. The catalogue failing to answer is the opposite case and is a 502.
  * @summary One release's tracklist
@@ -95,7 +97,7 @@ export const findByBarcode = (
       );
     }
   /**
- * Separate from /search on purpose. The release index matches on title, so a bare band name there returns records *called* that name and nothing by the band. Results carry MusicBrainz's own match score, highest first.
+ * Separate from /search on purpose. The release index matches on title, so a bare band name there returns records *called* that name and nothing by the band. Answered from Apple Music, and from MusicBrainz when Apple has nothing. `mbid` is what the other artist endpoints take, whichever catalogue it came from. Best match first.
  * @summary Search artists by name
  */
 export const searchArtists = (
@@ -120,7 +122,7 @@ export const artistImage = (
       );
     }
   /**
- * `total` is how many the query matched upstream, not the size of this page — a client showing "Albums 51" is telling the truth on a page of 25. Omit `type` for everything.
+ * `total` is how many the query matched upstream, not the size of this page — a client showing "Albums 51" is telling the truth on a page of 25. Omit `type` for everything. An Apple Music artist is answered in full whatever `limit` says.
  * @summary One artist's discography, by primary type
  */
 export const albumsOfArtist = (

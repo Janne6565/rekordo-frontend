@@ -1011,33 +1011,6 @@ export type ActivityEntryDtoCollapsedCovers = string[] | null;
 
 export type ActivityEntryDtoByViewer = boolean | null;
 
-export type ActivityItemDtoSubjectId = string | null;
-
-export type ActivityItemDtoTitle = string | null;
-
-export type ActivityItemDtoArtistName = string | null;
-
-export type ActivityItemDtoReleaseId = string | null;
-
-export type ActivityItemDtoFormat = 'VINYL' | 'CD' | 'CASSETTE' | 'DIGITAL' | 'OTHER' | null;
-
-export type ActivityItemDtoYear = number | null;
-
-export type ActivityItemDtoCoverArtUrl = string | null;
-
-export type ActivityItemDtoOccurredAt = string | null;
-
-export interface ActivityItemDto {
-  subjectId?: ActivityItemDtoSubjectId;
-  title?: ActivityItemDtoTitle;
-  artistName?: ActivityItemDtoArtistName;
-  releaseId?: ActivityItemDtoReleaseId;
-  format?: ActivityItemDtoFormat;
-  year?: ActivityItemDtoYear;
-  coverArtUrl?: ActivityItemDtoCoverArtUrl;
-  occurredAt?: ActivityItemDtoOccurredAt;
-}
-
 export type ActivityEntryDtoItems = ActivityItemDto[] | null;
 
 export type ActivityEntryDtoHiddenCount = number | null;
@@ -1069,6 +1042,33 @@ export interface ActivityFeedDto {
   entries?: ActivityFeedDtoEntries;
 }
 
+export type ActivityItemDtoSubjectId = string | null;
+
+export type ActivityItemDtoTitle = string | null;
+
+export type ActivityItemDtoArtistName = string | null;
+
+export type ActivityItemDtoReleaseId = string | null;
+
+export type ActivityItemDtoFormat = 'VINYL' | 'CD' | 'CASSETTE' | 'DIGITAL' | 'OTHER' | null;
+
+export type ActivityItemDtoYear = number | null;
+
+export type ActivityItemDtoCoverArtUrl = string | null;
+
+export type ActivityItemDtoOccurredAt = string | null;
+
+export interface ActivityItemDto {
+  subjectId?: ActivityItemDtoSubjectId;
+  title?: ActivityItemDtoTitle;
+  artistName?: ActivityItemDtoArtistName;
+  releaseId?: ActivityItemDtoReleaseId;
+  format?: ActivityItemDtoFormat;
+  year?: ActivityItemDtoYear;
+  coverArtUrl?: ActivityItemDtoCoverArtUrl;
+  occurredAt?: ActivityItemDtoOccurredAt;
+}
+
 export type AuthProviderDtoId = string | null;
 
 export type AuthProviderDtoDisplayName = string | null;
@@ -1087,6 +1087,108 @@ export interface ChallengeDto {
   enforced?: ChallengeDtoEnforced;
 }
 
+export type AdminPersonDtoId = string | null;
+
+export type AdminPersonDtoHandle = string | null;
+
+export type AdminPersonDtoDisplayName = string | null;
+
+export type AdminPersonDtoEmail = string | null;
+
+export type AdminPersonDtoAvatarUrl = string | null;
+
+export interface AdminPersonDto {
+  id?: AdminPersonDtoId;
+  handle?: AdminPersonDtoHandle;
+  displayName?: AdminPersonDtoDisplayName;
+  email?: AdminPersonDtoEmail;
+  avatarUrl?: AdminPersonDtoAvatarUrl;
+}
+
+export type AdminUserPageDtoUsers = AdminUserRowDto[] | null;
+
+export type AdminUserPageDtoTotal = number | null;
+
+export type AdminUserPageDtoPage = number | null;
+
+export type AdminUserPageDtoSize = number | null;
+
+export interface AdminUserPageDto {
+  users?: AdminUserPageDtoUsers;
+  total?: AdminUserPageDtoTotal;
+  page?: AdminUserPageDtoPage;
+  size?: AdminUserPageDtoSize;
+}
+
+export type AdminUserRowDtoPerson = AdminPersonDto | null;
+
+export type AdminUserRowDtoEmailVerified = boolean | null;
+
+export type AdminUserRowDtoJoinedAt = string | null;
+
+export type AdminUserRowDtoCopies = number | null;
+
+export type AdminUserRowDtoWishes = number | null;
+
+export type AdminUserRowDtoFriends = number | null;
+
+export type AdminUserRowDtoPhotos = number | null;
+
+export type AdminUserRowDtoStorageBytes = number | null;
+
+export type AdminUserRowDtoLastAddedAt = number | null;
+
+export interface AdminUserRowDto {
+  person?: AdminUserRowDtoPerson;
+  emailVerified?: AdminUserRowDtoEmailVerified;
+  joinedAt?: AdminUserRowDtoJoinedAt;
+  copies?: AdminUserRowDtoCopies;
+  wishes?: AdminUserRowDtoWishes;
+  friends?: AdminUserRowDtoFriends;
+  photos?: AdminUserRowDtoPhotos;
+  storageBytes?: AdminUserRowDtoStorageBytes;
+  lastAddedAt?: AdminUserRowDtoLastAddedAt;
+}
+
+export type AdminUserDetailDtoSummary = AdminUserRowDto | null;
+
+export type AdminUserDetailDtoHasPassword = boolean | null;
+
+export type AdminUserDetailDtoProviders = string[] | null;
+
+export type AdminUserDetailDtoStorage = StorageUsageDto | null;
+
+export type AdminUserDetailDtoSharing = Sharing | null;
+
+export type AdminUserDetailDtoPushDevices = number | null;
+
+export interface AdminUserDetailDto {
+  summary?: AdminUserDetailDtoSummary;
+  hasPassword?: AdminUserDetailDtoHasPassword;
+  providers?: AdminUserDetailDtoProviders;
+  storage?: AdminUserDetailDtoStorage;
+  sharing?: AdminUserDetailDtoSharing;
+  pushDevices?: AdminUserDetailDtoPushDevices;
+}
+
+export type SharingCollectionVisibility = 'ONLY_ME' | 'FRIENDS' | 'PUBLIC' | null;
+
+export type SharingWishlistVisibility = 'ONLY_ME' | 'FRIENDS' | 'PUBLIC' | null;
+
+export type SharingFindable = boolean | null;
+
+export type SharingPricesPublic = boolean | null;
+
+export type SharingRatingsShared = boolean | null;
+
+export interface Sharing {
+  collectionVisibility?: SharingCollectionVisibility;
+  wishlistVisibility?: SharingWishlistVisibility;
+  findable?: SharingFindable;
+  pricesPublic?: SharingPricesPublic;
+  ratingsShared?: SharingRatingsShared;
+}
+
 export type StorageUsageDtoPhotoBytes = number | null;
 
 export type StorageUsageDtoPhotoCount = number | null;
@@ -1103,6 +1205,207 @@ export interface StorageUsageDto {
   avatarBytes?: StorageUsageDtoAvatarBytes;
   usedBytes?: StorageUsageDtoUsedBytes;
   quotaBytes?: StorageUsageDtoQuotaBytes;
+}
+
+export type AdminWishDtoId = string | null;
+
+export type AdminWishDtoAlbumId = string | null;
+
+export type AdminWishDtoReleaseId = string | null;
+
+export type AdminWishDtoTitle = string | null;
+
+export type AdminWishDtoArtistName = string | null;
+
+export type AdminWishDtoYear = number | null;
+
+export type AdminWishDtoDesiredFormat = string | null;
+
+export type AdminWishDtoNote = string | null;
+
+export type AdminWishDtoCoverArtUrl = string | null;
+
+export type AdminWishDtoPendingBarcode = string | null;
+
+export type AdminWishDtoCreatedAt = number | null;
+
+export interface AdminWishDto {
+  id?: AdminWishDtoId;
+  albumId?: AdminWishDtoAlbumId;
+  releaseId?: AdminWishDtoReleaseId;
+  title?: AdminWishDtoTitle;
+  artistName?: AdminWishDtoArtistName;
+  year?: AdminWishDtoYear;
+  desiredFormat?: AdminWishDtoDesiredFormat;
+  note?: AdminWishDtoNote;
+  coverArtUrl?: AdminWishDtoCoverArtUrl;
+  pendingBarcode?: AdminWishDtoPendingBarcode;
+  createdAt?: AdminWishDtoCreatedAt;
+}
+
+export type AdminPhotoDtoId = string | null;
+
+export type AdminPhotoDtoContentType = string | null;
+
+export type AdminPhotoDtoByteSize = number | null;
+
+export type AdminPhotoDtoCreatedAt = number | null;
+
+export type AdminPhotoDtoCopyId = string | null;
+
+export type AdminPhotoDtoWishId = string | null;
+
+export type AdminPhotoDtoTitle = string | null;
+
+export type AdminPhotoDtoArtistName = string | null;
+
+export interface AdminPhotoDto {
+  id?: AdminPhotoDtoId;
+  contentType?: AdminPhotoDtoContentType;
+  byteSize?: AdminPhotoDtoByteSize;
+  createdAt?: AdminPhotoDtoCreatedAt;
+  copyId?: AdminPhotoDtoCopyId;
+  wishId?: AdminPhotoDtoWishId;
+  title?: AdminPhotoDtoTitle;
+  artistName?: AdminPhotoDtoArtistName;
+}
+
+export type AdminFriendsDtoFriends = Entry[] | null;
+
+export type AdminFriendsDtoIncoming = Entry[] | null;
+
+export type AdminFriendsDtoOutgoing = Entry[] | null;
+
+export interface AdminFriendsDto {
+  friends?: AdminFriendsDtoFriends;
+  incoming?: AdminFriendsDtoIncoming;
+  outgoing?: AdminFriendsDtoOutgoing;
+}
+
+export type EntryPerson = AdminPersonDto | null;
+
+export type EntrySince = string | null;
+
+export interface Entry {
+  person?: EntryPerson;
+  since?: EntrySince;
+}
+
+export type AdminCopyDtoId = string | null;
+
+export type AdminCopyDtoReleaseId = string | null;
+
+export type AdminCopyDtoAlbumId = string | null;
+
+export type AdminCopyDtoTitle = string | null;
+
+export type AdminCopyDtoArtistName = string | null;
+
+export type AdminCopyDtoYear = number | null;
+
+export type AdminCopyDtoFormat = 'VINYL' | 'CD' | 'CASSETTE' | 'DIGITAL' | 'OTHER' | null;
+
+export type AdminCopyDtoLabel = string | null;
+
+export type AdminCopyDtoCatalogNumber = string | null;
+
+export type AdminCopyDtoCoverArtUrl = string | null;
+
+export type AdminCopyDtoPreviewPhotoId = string | null;
+
+export type AdminCopyDtoCondition = string | null;
+
+export type AdminCopyDtoSleeveCondition = string | null;
+
+export type AdminCopyDtoRating = number | null;
+
+export type AdminCopyDtoPricePaidCents = number | null;
+
+export type AdminCopyDtoCurrency = string | null;
+
+export type AdminCopyDtoPurchasedOn = string | null;
+
+export type AdminCopyDtoPurchasedAt = string | null;
+
+export type AdminCopyDtoNotes = string | null;
+
+export type AdminCopyDtoPendingBarcode = string | null;
+
+export type AdminCopyDtoHidden = boolean | null;
+
+export type AdminCopyDtoManual = boolean | null;
+
+export type AdminCopyDtoCreatedAt = number | null;
+
+export interface AdminCopyDto {
+  id?: AdminCopyDtoId;
+  releaseId?: AdminCopyDtoReleaseId;
+  albumId?: AdminCopyDtoAlbumId;
+  title?: AdminCopyDtoTitle;
+  artistName?: AdminCopyDtoArtistName;
+  year?: AdminCopyDtoYear;
+  format?: AdminCopyDtoFormat;
+  label?: AdminCopyDtoLabel;
+  catalogNumber?: AdminCopyDtoCatalogNumber;
+  coverArtUrl?: AdminCopyDtoCoverArtUrl;
+  previewPhotoId?: AdminCopyDtoPreviewPhotoId;
+  condition?: AdminCopyDtoCondition;
+  sleeveCondition?: AdminCopyDtoSleeveCondition;
+  rating?: AdminCopyDtoRating;
+  pricePaidCents?: AdminCopyDtoPricePaidCents;
+  currency?: AdminCopyDtoCurrency;
+  purchasedOn?: AdminCopyDtoPurchasedOn;
+  purchasedAt?: AdminCopyDtoPurchasedAt;
+  notes?: AdminCopyDtoNotes;
+  pendingBarcode?: AdminCopyDtoPendingBarcode;
+  hidden?: AdminCopyDtoHidden;
+  manual?: AdminCopyDtoManual;
+  createdAt?: AdminCopyDtoCreatedAt;
+}
+
+export type AdminSessionDtoName = string | null;
+
+export type AdminSessionDtoExpiresAt = string | null;
+
+export interface AdminSessionDto {
+  name?: AdminSessionDtoName;
+  expiresAt?: AdminSessionDtoExpiresAt;
+}
+
+export type AdminOverviewDtoUsers = number | null;
+
+export type AdminOverviewDtoUsersWithHandle = number | null;
+
+export type AdminOverviewDtoUsersWithAvatar = number | null;
+
+export type AdminOverviewDtoUsersWithPhotos = number | null;
+
+export type AdminOverviewDtoCopies = number | null;
+
+export type AdminOverviewDtoMostCopies = number | null;
+
+export type AdminOverviewDtoWishes = number | null;
+
+export type AdminOverviewDtoMostWishes = number | null;
+
+export type AdminOverviewDtoPhotos = number | null;
+
+export type AdminOverviewDtoStorageBytes = number | null;
+
+export type AdminOverviewDtoQuotaBytes = number | null;
+
+export interface AdminOverviewDto {
+  users?: AdminOverviewDtoUsers;
+  usersWithHandle?: AdminOverviewDtoUsersWithHandle;
+  usersWithAvatar?: AdminOverviewDtoUsersWithAvatar;
+  usersWithPhotos?: AdminOverviewDtoUsersWithPhotos;
+  copies?: AdminOverviewDtoCopies;
+  mostCopies?: AdminOverviewDtoMostCopies;
+  wishes?: AdminOverviewDtoWishes;
+  mostWishes?: AdminOverviewDtoMostWishes;
+  photos?: AdminOverviewDtoPhotos;
+  storageBytes?: AdminOverviewDtoStorageBytes;
+  quotaBytes?: AdminOverviewDtoQuotaBytes;
 }
 
 export type AccountDtoId = string | null;
@@ -1312,5 +1615,47 @@ handle: string;
 
 export type AuthorizeParams = {
 client?: string;
+};
+
+export type AdminUsersParams = {
+q?: string;
+sort?: AdminUsersSort;
+descending?: boolean;
+/**
+ * @minimum 0
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 200
+ */
+size?: number;
+};
+
+export type AdminUsersSort = typeof AdminUsersSort[keyof typeof AdminUsersSort];
+
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const AdminUsersSort = {
+  JOINED: 'JOINED',
+  NAME: 'NAME',
+  COPIES: 'COPIES',
+  WISHES: 'WISHES',
+  FRIENDS: 'FRIENDS',
+  STORAGE: 'STORAGE',
+  LAST_ADDED: 'LAST_ADDED',
+} as const;
+
+export type AdminLoginParams = {
+/**
+ * Ask for a sign-in even if Authentik still has one
+ */
+switchAccount?: boolean;
+};
+
+export type AdminCallbackParams = {
+code?: string;
+state?: string;
+error?: string;
 };
 

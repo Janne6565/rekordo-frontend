@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ForgotRouteImport } from './routes/forgot'
 import { Route as ResetRouteImport } from './routes/reset'
 import { Route as SigninRouteImport } from './routes/signin'
@@ -20,12 +21,14 @@ import { Route as HandleWishlistRouteImport } from './routes/$handle.wishlist'
 import { Route as AccountIndexRouteImport } from './routes/account.index'
 import { Route as AccountEmailRouteImport } from './routes/account.email'
 import { Route as AccountStorageRouteImport } from './routes/account.storage'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as ConfirmTokenRouteImport } from './routes/confirm.$token'
 import { Route as FriendsIndexRouteImport } from './routes/friends.index'
 import { Route as LegalDocRouteImport } from './routes/legal.$doc'
 import { Route as LegalDataRouteImport } from './routes/legal.data'
 import { Route as SettingsIndexRouteImport } from './routes/settings.index'
 import { Route as SettingsNotificationsRouteImport } from './routes/settings.notifications'
+import { Route as AdminUsersUserIdRouteImport } from './routes/admin.users.$userId'
 import { Route as CopiesCopyIdIndexRouteImport } from './routes/copies.$copyId.index'
 import { Route as CopiesCopyIdTracksRouteImport } from './routes/copies.$copyId.tracks'
 import { Route as EmailCancelTokenRouteImport } from './routes/email.cancel.$token'
@@ -37,6 +40,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() => import('./routes/admin.lazy').then((d) => d.Route))
 const ForgotRoute = ForgotRouteImport.update({
   id: '/forgot',
   path: '/forgot',
@@ -87,6 +95,11 @@ const AccountStorageRoute = AccountStorageRouteImport.update({
   path: '/account/storage',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any).lazy(() => import('./routes/admin.index.lazy').then((d) => d.Route))
 const ConfirmTokenRoute = ConfirmTokenRouteImport.update({
   id: '/confirm/$token',
   path: '/confirm/$token',
@@ -117,6 +130,13 @@ const SettingsNotificationsRoute = SettingsNotificationsRouteImport.update({
   path: '/settings/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminUsersUserIdRoute = AdminUsersUserIdRouteImport.update({
+  id: '/users/$userId',
+  path: '/users/$userId',
+  getParentRoute: () => AdminRoute,
+} as any).lazy(() =>
+  import('./routes/admin.users.$userId.lazy').then((d) => d.Route),
+)
 const CopiesCopyIdIndexRoute = CopiesCopyIdIndexRouteImport.update({
   id: '/copies/$copyId/',
   path: '/copies/$copyId/',
@@ -145,6 +165,7 @@ const FriendsHandleWishlistRoute = FriendsHandleWishlistRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/forgot': typeof ForgotRoute
   '/reset': typeof ResetRoute
   '/signin': typeof SigninRoute
@@ -159,8 +180,10 @@ export interface FileRoutesByFullPath {
   '/settings/notifications': typeof SettingsNotificationsRoute
   '/$handle/': typeof HandleIndexRoute
   '/account/': typeof AccountIndexRoute
+  '/admin/': typeof AdminIndexRoute
   '/friends/': typeof FriendsIndexRoute
   '/settings/': typeof SettingsIndexRoute
+  '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/copies/$copyId/tracks': typeof CopiesCopyIdTracksRoute
   '/email/cancel/$token': typeof EmailCancelTokenRoute
   '/friends/$handle/wishlist': typeof FriendsHandleWishlistRoute
@@ -183,8 +206,10 @@ export interface FileRoutesByTo {
   '/settings/notifications': typeof SettingsNotificationsRoute
   '/$handle': typeof HandleIndexRoute
   '/account': typeof AccountIndexRoute
+  '/admin': typeof AdminIndexRoute
   '/friends': typeof FriendsIndexRoute
   '/settings': typeof SettingsIndexRoute
+  '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/copies/$copyId/tracks': typeof CopiesCopyIdTracksRoute
   '/email/cancel/$token': typeof EmailCancelTokenRoute
   '/friends/$handle/wishlist': typeof FriendsHandleWishlistRoute
@@ -194,6 +219,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/forgot': typeof ForgotRoute
   '/reset': typeof ResetRoute
   '/signin': typeof SigninRoute
@@ -208,8 +234,10 @@ export interface FileRoutesById {
   '/settings/notifications': typeof SettingsNotificationsRoute
   '/$handle/': typeof HandleIndexRoute
   '/account/': typeof AccountIndexRoute
+  '/admin/': typeof AdminIndexRoute
   '/friends/': typeof FriendsIndexRoute
   '/settings/': typeof SettingsIndexRoute
+  '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/copies/$copyId/tracks': typeof CopiesCopyIdTracksRoute
   '/email/cancel/$token': typeof EmailCancelTokenRoute
   '/friends/$handle/wishlist': typeof FriendsHandleWishlistRoute
@@ -220,6 +248,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/forgot'
     | '/reset'
     | '/signin'
@@ -234,8 +263,10 @@ export interface FileRouteTypes {
     | '/settings/notifications'
     | '/$handle/'
     | '/account/'
+    | '/admin/'
     | '/friends/'
     | '/settings/'
+    | '/admin/users/$userId'
     | '/copies/$copyId/tracks'
     | '/email/cancel/$token'
     | '/friends/$handle/wishlist'
@@ -258,8 +289,10 @@ export interface FileRouteTypes {
     | '/settings/notifications'
     | '/$handle'
     | '/account'
+    | '/admin'
     | '/friends'
     | '/settings'
+    | '/admin/users/$userId'
     | '/copies/$copyId/tracks'
     | '/email/cancel/$token'
     | '/friends/$handle/wishlist'
@@ -268,6 +301,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/forgot'
     | '/reset'
     | '/signin'
@@ -282,8 +316,10 @@ export interface FileRouteTypes {
     | '/settings/notifications'
     | '/$handle/'
     | '/account/'
+    | '/admin/'
     | '/friends/'
     | '/settings/'
+    | '/admin/users/$userId'
     | '/copies/$copyId/tracks'
     | '/email/cancel/$token'
     | '/friends/$handle/wishlist'
@@ -293,6 +329,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
   ForgotRoute: typeof ForgotRoute
   ResetRoute: typeof ResetRoute
   SigninRoute: typeof SigninRoute
@@ -323,6 +360,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forgot': {
@@ -395,6 +439,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountStorageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/confirm/$token': {
       id: '/confirm/$token'
       path: '/confirm/$token'
@@ -437,6 +488,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsNotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/users/$userId': {
+      id: '/admin/users/$userId'
+      path: '/users/$userId'
+      fullPath: '/admin/users/$userId'
+      preLoaderRoute: typeof AdminUsersUserIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/copies/$copyId/': {
       id: '/copies/$copyId/'
       path: '/copies/$copyId'
@@ -475,8 +533,21 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminUsersUserIdRoute: typeof AdminUsersUserIdRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminIndexRoute: AdminIndexRoute,
+  AdminUsersUserIdRoute: AdminUsersUserIdRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
   ForgotRoute: ForgotRoute,
   ResetRoute: ResetRoute,
   SigninRoute: SigninRoute,

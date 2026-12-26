@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { SITE_ORIGIN, pageMetaFor } from "@/seo/pageMeta";
+import { SITE_ORIGIN, isAdminPath, pageMetaFor } from "@/seo/pageMeta";
 import type { TFunction } from "i18next";
 import { describe, expect, it } from "vitest";
 
@@ -62,5 +62,13 @@ describe("sitemap.xml", () => {
       expect(meta.indexable).toBe(true);
       expect(meta.canonical).toBe(loc);
     }
+  });
+
+  it("names the admin panel and keeps it out of the index", () => {
+    expect(pageMetaFor("/admin/users/1", t)).toMatchObject({
+      title: "Admin · app.name",
+      indexable: false,
+    });
+    expect(isAdminPath("/administrator")).toBe(false);
   });
 });

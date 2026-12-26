@@ -61,6 +61,11 @@ export function pageMetaFor(pathname: string, t: TFunction): PageMeta {
     };
   }
 
+  // Not translated: the panel exists in German only.
+  if (isAdminPath(path)) {
+    return { title: `Admin · ${name}`, description, indexable: false, canonical: null };
+  }
+
   const handle = /^\/(@[^/]+)(?:\/wishlist)?$/.exec(safeDecode(path));
   if (handle !== null) {
     return {
@@ -72,6 +77,11 @@ export function pageMetaFor(pathname: string, t: TFunction): PageMeta {
   }
 
   return { title: name, description, indexable: false, canonical: null };
+}
+
+/** The operator's panel, which is not part of the app anybody else sees. */
+export function isAdminPath(pathname: string): boolean {
+  return pathname === "/admin" || pathname.startsWith("/admin/");
 }
 
 /** `/legal/impressum/` and `/legal/impressum` are one page. */

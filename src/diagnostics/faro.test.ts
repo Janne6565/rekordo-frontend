@@ -173,6 +173,18 @@ describe("applyLevel", () => {
     calls.init.length = 0;
   });
 
+  it("sends nothing from the admin panel, whose addresses name other people", async () => {
+    const faro = await started("FULL");
+    const at = (url: string) => item({ meta: { page: { url } } } as Partial<TransportItem>);
+    expect(faro.applyLevel(at("https://rekordo.de/admin?q=anna%40example.com"))).toBeNull();
+    expect(faro.applyLevel(at("https://rekordo.de/admin/users/1"))).toBeNull();
+    expect(faro.applyLevel(at("https://rekordo.de/account"))).not.toBeNull();
+
+    window.history.replaceState(null, "", "/admin");
+    expect(faro.applyLevel(at("https://rekordo.de/account"))).toBeNull();
+    window.history.replaceState(null, "", "/");
+  });
+
   it("strips the account and the record id from an anonymous item", async () => {
     const faro = await started("ANONYMOUS");
     const out = faro.applyLevel(item({}));

@@ -377,7 +377,7 @@ function wishDetail(
     note: t("profile.detail.notOwned"),
     // Null on a hand-typed entry, and on every entry made before pressings were recorded:
     // there is no release to read titles from, so the section is not drawn at all.
-    releaseId: wish?.releaseId,
+    releaseId: wish?.releaseId ?? wish?.albumId,
   };
 }
 

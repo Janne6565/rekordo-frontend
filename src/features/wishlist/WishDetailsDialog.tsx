@@ -267,12 +267,11 @@ export function WishDetailsDialog({ wishId, onClose, onFound, onSeeCopy }: WishD
 
             <Pressings logic={logic} />
 
-            {/* 26c: the same section as the copy sheet, on a record nobody owns yet. An
-                entry typed in by hand, or made before pressings were recorded, names no
-                release at all — there is nothing to read a tracklist from and nothing to
-                label, so the section is not there rather than empty. */}
+            {/* 26c: the same section as the copy sheet, on a record nobody owns yet. A wish
+                that names no pressing asks with its album, which the server answers with
+                the album's own titles. */}
             <div className="px-[22px] pb-1">
-              <Tracklist releaseId={entry.releaseId ?? undefined} />
+              <Tracklist releaseId={entry.releaseId ?? entry.albumId} />
             </div>
           </div>
 

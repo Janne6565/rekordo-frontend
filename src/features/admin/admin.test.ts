@@ -1,5 +1,11 @@
 import type { AdminCopyDto } from "@/features/admin/adminApi";
-import { coverSource, formatPrice, formatSize, purchase } from "@/features/admin/adminFormat";
+import {
+  coverSource,
+  formatPrice,
+  formatSize,
+  purchase,
+  signupOrigin,
+} from "@/features/admin/adminFormat";
 import { parseListSearch, parseLoginSearch, parseUserSearch } from "@/features/admin/adminSearch";
 import { forgetSession, hadSession, takeReturnAddress } from "@/features/admin/adminSession";
 import { conditionPair, factsOf, matchesFilter, matchesTerm } from "@/features/admin/albumRows";
@@ -25,6 +31,15 @@ describe("the address", () => {
     expect(parseListSearch({ page: "-1", sort: "password" })).toEqual({});
     expect(parseUserSearch({ tab: "settings", album: "a" })).toEqual({ album: "a" });
     expect(parseLoginSearch({ error: "anything" }).error).toBeUndefined();
+  });
+});
+
+describe("where an account came from", () => {
+  it("names what was recorded and leaves out what was not", () => {
+    expect(signupOrigin({ signupPlatform: "IOS", signupMethod: "google" })).toBe("iPhone · Google");
+    expect(signupOrigin({ signupPlatform: "WEB", signupMethod: "email" })).toBe("Web · E-Mail");
+    expect(signupOrigin({ signupPlatform: null, signupMethod: "apple" })).toBe("Apple");
+    expect(signupOrigin({})).toBeNull();
   });
 });
 

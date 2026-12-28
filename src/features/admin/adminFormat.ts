@@ -1,4 +1,4 @@
-import type { AdminCopyDto, AdminPhotoDto } from "@/features/admin/adminApi";
+import type { AdminCopyDto, AdminPhotoDto, AdminUserRowDto } from "@/features/admin/adminApi";
 import { CONDITION_SHORT, FORMAT_LABELS } from "@janne6565/rekordo-shared";
 
 /** How the panel writes things down. German only, whatever language the app is set to. */
@@ -100,4 +100,19 @@ export function photoFileName(photo: AdminPhotoDto): string {
 
 export function providerName(provider: string): string {
   return provider.charAt(0).toUpperCase() + provider.slice(1);
+}
+
+const PLATFORMS = { IOS: "iPhone", ANDROID: "Android", WEB: "Web" } as const;
+
+/** "iPhone · Google", or as much of it as was recorded. Null for neither. */
+export function signupOrigin(row: AdminUserRowDto | null | undefined): string | null {
+  const parts = [
+    row?.signupPlatform == null ? null : PLATFORMS[row.signupPlatform],
+    row?.signupMethod == null
+      ? null
+      : row.signupMethod === "email"
+        ? "E-Mail"
+        : providerName(row.signupMethod),
+  ].filter((part) => part != null);
+  return parts.length === 0 ? null : parts.join(" · ");
 }

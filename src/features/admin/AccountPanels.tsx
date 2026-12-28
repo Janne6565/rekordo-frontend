@@ -1,6 +1,6 @@
 import { Meter } from "@/features/admin/UserListPage";
 import type { AdminUserDetailDto } from "@/features/admin/adminApi";
-import { formatDate, formatSize, providerName } from "@/features/admin/adminFormat";
+import { formatDate, formatSize, providerName, signupOrigin } from "@/features/admin/adminFormat";
 import { CAPTION, PANEL, Pill } from "@/features/admin/parts";
 import { useWide } from "@/features/admin/useWide";
 import { cn } from "@/lib/utils";
@@ -85,6 +85,7 @@ function Account({ detail }: { readonly detail: AdminUserDetailDto }) {
         </span>
       </Row>
       <Row label="Beigetreten">{summary?.joinedAt != null && formatDate(summary.joinedAt)}</Row>
+      <Row label="Registriert über">{signupOrigin(summary) ?? "unbekannt"}</Row>
       <Row label="Anmeldearten">{ways.length === 0 ? "keine" : ways.join(" · ")}</Row>
       <Row label="Speicher">
         <span className="flex items-center gap-2.5">

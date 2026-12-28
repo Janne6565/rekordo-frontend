@@ -9,6 +9,8 @@ import Axios, { type AxiosRequestConfig } from "axios";
 export const axiosInstance = Axios.create({
   baseURL: "/",
   withCredentials: true,
+  // Says which client an account was made on. The phone apps are the other two.
+  headers: { "X-Client": "web" },
   // Repeated keys rather than axios' default `albumId[]=`: Spring binds a list from
   // `?albumId=a&albumId=b`, and the bracketed form arrives as a parameter it has never
   // heard of — an empty list rather than an error, which is the worst of both.

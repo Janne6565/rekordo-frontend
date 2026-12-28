@@ -1126,6 +1126,18 @@ export type AdminUserRowDtoEmailVerified = boolean | null;
 
 export type AdminUserRowDtoJoinedAt = string | null;
 
+export type AdminUserRowDtoSignupMethod = string | null;
+
+export type AdminUserRowDtoSignupPlatform =
+  | (typeof AdminUserRowDtoSignupPlatform)[keyof typeof AdminUserRowDtoSignupPlatform]
+  | null;
+
+export const AdminUserRowDtoSignupPlatform = {
+  IOS: "IOS",
+  ANDROID: "ANDROID",
+  WEB: "WEB",
+} as const;
+
 export type AdminUserRowDtoCopies = number | null;
 
 export type AdminUserRowDtoWishes = number | null;
@@ -1142,6 +1154,8 @@ export interface AdminUserRowDto {
   person?: AdminUserRowDtoPerson;
   emailVerified?: AdminUserRowDtoEmailVerified;
   joinedAt?: AdminUserRowDtoJoinedAt;
+  signupMethod?: AdminUserRowDtoSignupMethod;
+  signupPlatform?: AdminUserRowDtoSignupPlatform;
   copies?: AdminUserRowDtoCopies;
   wishes?: AdminUserRowDtoWishes;
   friends?: AdminUserRowDtoFriends;

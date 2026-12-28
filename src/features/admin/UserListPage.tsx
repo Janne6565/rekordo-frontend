@@ -6,6 +6,7 @@ import {
   formatDate,
   formatDateTime,
   formatSize,
+  signupOrigin,
 } from "@/features/admin/adminFormat";
 import { SORTS, defaultDirection } from "@/features/admin/adminSearch";
 import {
@@ -421,7 +422,10 @@ function UserRow({ row, quota }: { readonly row: AdminUserRowDto; readonly quota
       <td className={cn(TD, "max-w-[290px]")}>
         <Email row={row} />
       </td>
-      <td className={cn(TD, "text-ink/64")}>{row.joinedAt != null && formatDate(row.joinedAt)}</td>
+      <td className={cn(TD, "whitespace-nowrap text-ink/64")}>
+        {row.joinedAt != null && formatDate(row.joinedAt)}
+        <span className="block font-normal text-[12px] leading-4">{signupOrigin(row)}</span>
+      </td>
       <Amount value={row.copies} />
       <Amount value={row.wishes} />
       <Amount value={row.friends} />
@@ -490,11 +494,13 @@ function Email({ row }: { readonly row: AdminUserRowDto }) {
 
 function UserCard({ row }: { readonly row: AdminUserRowDto }) {
   const person = row.person;
+  const origin = signupOrigin(row);
   const facts = [
     counted(row.copies ?? 0, "Album", "Alben"),
     counted(row.wishes ?? 0, "Wunsch", "Wünsche"),
     counted(row.friends ?? 0, "Freund", "Freunde"),
     ...((row.storageBytes ?? 0) === 0 ? [] : [formatSize(row.storageBytes ?? 0)]),
+    ...(origin === null ? [] : [origin]),
   ];
   return (
     <li className="relative flex gap-2.5 border-line border-b px-4 py-[11px]">

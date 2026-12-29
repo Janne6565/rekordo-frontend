@@ -1,5 +1,4 @@
 import { useAppBannerLogic } from "@/features/app/useAppBannerLogic";
-import { androidIsTesterSignup, getLabelKey } from "@/lib/appStores";
 import { cn } from "@/lib/utils";
 import { Disc3, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -47,13 +46,6 @@ export function AppBanner({
         <p className="mt-0.5 text-[11px] leading-[1.45] text-ink-muted text-pretty">
           {context === "SHARED" ? t("appBanner.shared.body", { app }) : t("appBanner.body")}
         </p>
-        {/* The closed test, named where the offer is made. Somebody who taps Join and lands
-            on a form asking for their address should have been told that here. */}
-        {banner.platform === "ANDROID" && androidIsTesterSignup && (
-          <p className="mt-1 font-mono text-[9.5px] tracking-[0.06em] text-ink-subtle uppercase">
-            {t("appBanner.closedTest")}
-          </p>
-        )}
       </div>
       <a
         href={banner.url}
@@ -61,7 +53,7 @@ export function AppBanner({
         rel="noreferrer"
         className="flex h-11 flex-none items-center rounded-full bg-ink px-4 text-[13px] font-semibold text-paper"
       >
-        {t(getLabelKey(banner.platform))}
+        {t("appBanner.get")}
       </a>
       {/* 44 × 44, the same target as Get: putting it away has to be as easy as taking it. */}
       <button

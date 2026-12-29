@@ -22,24 +22,9 @@
  */
 export const IOS_APP_URL: string | null = "https://apps.apple.com/app/id6805122251";
 
-/**
- * Android is not a store listing yet, it is a tester sign-up form.
- *
- * Kept in the same slot deliberately, because everything downstream needs exactly one
- * answer to "where does this phone go" — but it is *not* the same offer, and
- * {@link androidIsTesterSignup} exists so the copy can say so. A button reading "Get" that
- * opens a form asking for an email address is a small lie, and this is the one screen in
- * the app whose whole argument is that it does not tell them.
- */
-export const ANDROID_APP_URL: string | null = "https://n8n.jannekeipert.de/form/rekordo-tester";
-
-/**
- * Whether the Android destination is the closed test rather than a public listing.
- *
- * A constant rather than a check on the URL: when the app is listed on Play this becomes
- * false and the copy switches back to the ordinary offer in one edit.
- */
-export const androidIsTesterSignup = true;
+/** The Play listing. No `hl` or `gl`, so it opens in the reader's own language and region. */
+export const ANDROID_APP_URL: string | null =
+  "https://play.google.com/store/apps/details?id=de.jannekeipert.musiccollector";
 
 export type MobilePlatform = "IOS" | "ANDROID";
 
@@ -61,17 +46,4 @@ export function appStoreUrl(platform: MobilePlatform | null): string | null {
   if (platform === "IOS") return IOS_APP_URL;
   if (platform === "ANDROID") return ANDROID_APP_URL;
   return null;
-}
-
-/**
- * The i18n key for whatever the button says on this platform.
- *
- * Android's destination is a form asking to be let into a closed test, so the word cannot
- * be "Get": nothing is got. The rest of the offer stands unchanged, which is why only the
- * verb moves.
- */
-export function getLabelKey(
-  platform: MobilePlatform | null,
-): "appBanner.get" | "appBanner.joinTest" {
-  return platform === "ANDROID" && androidIsTesterSignup ? "appBanner.joinTest" : "appBanner.get";
 }

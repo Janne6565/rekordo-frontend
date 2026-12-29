@@ -7,7 +7,7 @@ const enCommon = {
   meta: {
     homeTitle: "Rekordo · Catalogue your vinyl, CD and tape collection",
     description:
-      "Rekordo keeps your records, tapes, CDs and digital releases in one place. Catalogue your collection, track a wishlist and share your shelf with friends. Free on the web and on iPhone.",
+      "Rekordo keeps your records, tapes, CDs and digital releases in one place. Catalogue your collection, track a wishlist and share your shelf with friends. Free on the web, iPhone and Android.",
     profileDescription: "The record collection {{handle}} shares on Rekordo.",
     legal: {
       impressum: "Legal notice",
@@ -37,16 +37,12 @@ const enCommon = {
       body: "{{app}} scans barcodes and works with no signal.",
     },
     get: "Get",
-    /** Android is a closed test, not a listing — see `androidIsTesterSignup`. */
-    joinTest: "Join",
-    closedTest: "Closed test",
     dismiss: "Hide this",
   },
   /** The same offer, as a row under "You" (25a). */
   appRow: {
     section: "The app",
     body: "Barcode scanning, sleeve photos, offline adding",
-    bodyTest: "Barcode scanning and offline adding, in the closed test",
   },
   /** Screen 25c — the handoff sheet the scan row opens. */
   scanHandoff: {
@@ -57,9 +53,7 @@ const enCommon = {
     bulletOffline: "Adding with no signal, in the basement of the shop",
     get: "Get {{app}}",
     searchInstead: "Search the catalogue instead",
-    joinTest: "Join the {{app}} test",
     freeNote: "Free, and it does not ask you to sign in first.",
-    testNote: "The Android app is in a closed test. You leave an address and get a link back.",
   },
   you: {
     title: "You",
@@ -1529,7 +1523,7 @@ const deCommon: CommonSchema = {
   meta: {
     homeTitle: "Rekordo · Deine Platten-, CD- und Kassettensammlung katalogisieren",
     description:
-      "Rekordo hält deine Platten, Kassetten, CDs und digitalen Releases an einem Ort. Katalogisiere deine Sammlung, führe eine Wunschliste und teile dein Regal mit Freunden. Kostenlos im Web und auf dem iPhone.",
+      "Rekordo hält deine Platten, Kassetten, CDs und digitalen Releases an einem Ort. Katalogisiere deine Sammlung, führe eine Wunschliste und teile dein Regal mit Freunden. Kostenlos im Web, für iPhone und Android.",
     profileDescription: "Die Plattensammlung, die {{handle}} auf Rekordo teilt.",
     legal: {
       impressum: "Impressum",
@@ -1557,14 +1551,11 @@ const deCommon: CommonSchema = {
       body: "{{app}} scannt Barcodes und funktioniert ohne Empfang.",
     },
     get: "Laden",
-    joinTest: "Mitmachen",
-    closedTest: "Geschlossener Test",
     dismiss: "Ausblenden",
   },
   appRow: {
     section: "Die App",
     body: "Barcodes scannen, Hüllenfotos, ohne Empfang hinzufügen",
-    bodyTest: "Barcodes scannen und ohne Empfang hinzufügen, im geschlossenen Test",
   },
   scanHandoff: {
     title: "Scannen gibt es in der App",
@@ -1574,10 +1565,7 @@ const deCommon: CommonSchema = {
     bulletOffline: "Hinzufügen ohne Empfang, im Keller des Ladens",
     get: "{{app}} laden",
     searchInstead: "Stattdessen im Katalog suchen",
-    joinTest: "Beim {{app}}-Test mitmachen",
     freeNote: "Kostenlos, und du musst dich nicht erst anmelden.",
-    testNote:
-      "Die Android-App ist in einem geschlossenen Test. Du hinterlässt eine Adresse und bekommst einen Link zurück.",
   },
   you: {
     title: "Du",

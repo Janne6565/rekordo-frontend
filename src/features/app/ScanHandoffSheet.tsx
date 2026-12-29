@@ -1,5 +1,5 @@
 import { Modal } from "@/components/ui";
-import { androidIsTesterSignup, appStoreUrl, mobilePlatform } from "@/lib/appStores";
+import { appStoreUrl, mobilePlatform } from "@/lib/appStores";
 import { Camera, CloudOff, ScanBarcode } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
@@ -61,9 +61,7 @@ export function ScanHandoffSheet({
             rel="noreferrer"
             className="mt-4.5 flex h-12 items-center justify-center rounded-full bg-ink text-sm font-semibold text-paper"
           >
-            {platform === "ANDROID" && androidIsTesterSignup
-              ? t("scanHandoff.joinTest", { app: t("appBanner.app.ANDROID") })
-              : t("scanHandoff.get", { app: t(`appBanner.app.${platform ?? "IOS"}`) })}
+            {t("scanHandoff.get", { app: t(`appBanner.app.${platform ?? "IOS"}`) })}
           </a>
         )}
         <button
@@ -75,9 +73,7 @@ export function ScanHandoffSheet({
         </button>
         {url !== null && (
           <p className="mt-3.5 text-center text-[11.5px] text-ink-subtle">
-            {platform === "ANDROID" && androidIsTesterSignup
-              ? t("scanHandoff.testNote")
-              : t("scanHandoff.freeNote")}
+            {t("scanHandoff.freeNote")}
           </p>
         )}
       </div>

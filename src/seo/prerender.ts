@@ -132,11 +132,12 @@ function homeBody(): string {
     <li>Vinyl, CDs, cassettes and digital releases, with formats, conditions, prices and notes.</li>
     <li>A wishlist for what you are still hunting, and friends to share your shelf with.</li>
     <li>No account needed: your collection lives in your browser, and signing in syncs it.</li>
-    <li>An iPhone app that adds a record from its barcode.</li>
+    <li>iPhone and Android apps that add a record from its barcode.</li>
   </ul>
   <p class="mt-8 flex flex-wrap gap-x-4 gap-y-2 text-[13px]">
     <a class="font-semibold text-accent" href="/signin">${escapeHtml(t("public.signIn"))}</a>
     <a class="font-semibold text-accent" href="https://apps.apple.com/app/id6805122251">Rekordo for iPhone</a>
+    <a class="font-semibold text-accent" href="https://play.google.com/store/apps/details?id=de.jannekeipert.musiccollector">Rekordo for Android</a>
   </p>
   <p class="mt-10 flex flex-wrap gap-x-4 text-[12px] text-ink-subtle">${legalLinks("de")}</p>
 </main>`;

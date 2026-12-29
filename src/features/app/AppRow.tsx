@@ -1,10 +1,4 @@
-import {
-  type MobilePlatform,
-  androidIsTesterSignup,
-  appStoreUrl,
-  getLabelKey,
-  mobilePlatform,
-} from "@/lib/appStores";
+import { type MobilePlatform, appStoreUrl, mobilePlatform } from "@/lib/appStores";
 import { ScanBarcode } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -43,9 +37,7 @@ export function AppRow() {
           <div className="min-w-0 flex-1">
             <div className="text-[13.5px]">{t(`appBanner.app.${platform}`)}</div>
             <div className="mt-0.5 text-[11px] leading-[1.5] text-ink-subtle text-pretty">
-              {platform === "ANDROID" && androidIsTesterSignup
-                ? t("appRow.bodyTest")
-                : t("appRow.body")}
+              {t("appRow.body")}
             </div>
           </div>
           <a
@@ -54,7 +46,7 @@ export function AppRow() {
             rel="noreferrer"
             className="flex h-11 flex-none items-center rounded-full bg-ink px-4 text-[12.5px] font-semibold text-paper"
           >
-            {t(getLabelKey(platform))}
+            {t("appBanner.get")}
           </a>
         </div>
       </div>

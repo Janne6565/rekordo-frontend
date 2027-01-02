@@ -145,7 +145,7 @@ function Breadcrumb({
     >
       <ChevronLeft size={15} strokeWidth={2} aria-hidden className="-mr-1 flex-none md:hidden" />
       <Link to="/admin" search={rememberedList()} className={cn(quiet, "flex-none")}>
-        Alle Nutzer
+        Nutzer
       </Link>
       {originId !== undefined && origin != null && (
         <>

@@ -7,6 +7,7 @@ import {
   CassetteTape,
   Disc,
   Disc3,
+  History,
   ImageOff,
   type LucideIcon,
   RotateCw,
@@ -54,6 +55,15 @@ export function Pill({
     >
       {Icon !== undefined && <Icon size={11} strokeWidth={2} aria-hidden />}
       {children}
+    </span>
+  );
+}
+
+/** On a date that is older than the account it belongs to, or stands for one. */
+export function EarlyMark({ label }: { readonly label: string }) {
+  return (
+    <span title={label} className="inline-flex flex-none text-accent">
+      <History size={13} strokeWidth={2} role="img" aria-label={label} />
     </span>
   );
 }

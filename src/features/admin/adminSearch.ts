@@ -1,4 +1,5 @@
 import type { AdminUserSort } from "@/features/admin/adminApi";
+import { cleanGroups } from "@/features/admin/adminGroups";
 
 /** Everything the panel shows is in the address, so a reload or a new sign-in lands on it again. */
 
@@ -15,8 +16,15 @@ export const SORTS = [
 export const TABS = ["albums", "wishlist", "friends", "uploads"] as const;
 export type AdminTab = (typeof TABS)[number];
 
-export const ALBUM_FILTERS = ["hidden", "manual", "barcode"] as const;
+export const ALBUM_FILTERS = ["before", "after", "hidden", "manual", "barcode"] as const;
 export type AlbumFilter = (typeof ALBUM_FILTERS)[number];
+
+export const ALBUM_ORDERS = ["added-asc", "title", "artist"] as const;
+/** Newest first is the order without a name in the address. */
+export type AlbumOrder = (typeof ALBUM_ORDERS)[number];
+
+export const RANGES = ["30", "90", "all"] as const;
+export type StatisticsRange = (typeof RANGES)[number];
 
 export const LOGIN_ERRORS = ["noAccess", "failed", "unavailable"] as const;
 export type LoginError = (typeof LOGIN_ERRORS)[number];
@@ -34,11 +42,19 @@ export interface AdminListSearch {
   readonly dir?: "asc" | "desc";
   /** Counted from one, the way it is printed. */
   readonly page?: number;
+  /** Groups the accounts have to be in, all of them, separated by commas. */
+  readonly group?: string;
+}
+
+export interface AdminStatisticsSearch {
+  /** 90 days when it is not said. */
+  readonly range?: StatisticsRange;
 }
 
 export interface AdminUserSearch {
   readonly tab?: AdminTab;
   readonly filter?: AlbumFilter;
+  readonly order?: AlbumOrder;
   readonly album?: string;
   readonly wish?: string;
   readonly photo?: string;
@@ -63,13 +79,21 @@ export function parseListSearch(raw: Raw): AdminListSearch {
     sort: oneOf(SORTS, raw.sort),
     dir: oneOf(["asc", "desc"] as const, raw.dir),
     page: Number.isInteger(page) && page > 1 ? page : undefined,
+    group: cleanGroups(raw.group),
   };
+}
+
+export function parseStatisticsSearch(raw: Raw): AdminStatisticsSearch {
+  // The router reads `?range=30` as a number.
+  const range = oneOf(RANGES, text(raw.range));
+  return { range: range === "90" ? undefined : range };
 }
 
 export function parseUserSearch(raw: Raw): AdminUserSearch {
   return {
     tab: oneOf(TABS, raw.tab),
     filter: oneOf(ALBUM_FILTERS, raw.filter),
+    order: oneOf(ALBUM_ORDERS, raw.order),
     album: text(raw.album),
     wish: text(raw.wish),
     photo: text(raw.photo),

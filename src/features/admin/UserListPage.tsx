@@ -1,4 +1,4 @@
-import type { AdminOverviewDto, AdminUserRowDto, AdminUserSort } from "@/features/admin/adminApi";
+import type { AdminUserRowDto, AdminUserSort } from "@/features/admin/adminApi";
 import { PAGE_SIZE } from "@/features/admin/adminApi";
 import {
   counted,
@@ -6,12 +6,19 @@ import {
   formatDate,
   formatDateTime,
   formatSize,
+  signupMethod,
   signupOrigin,
+  signupPlatform,
 } from "@/features/admin/adminFormat";
+import {
+  type AdminUserGroup,
+  FAMILIES,
+  QUICK_GROUPS,
+  groupName,
+} from "@/features/admin/adminGroups";
 import { SORTS, defaultDirection } from "@/features/admin/adminSearch";
 import {
-  Bar,
-  CAPTION,
+  EarlyMark,
   LIGHT_BUTTON,
   LoadError,
   PersonName,
@@ -29,12 +36,16 @@ import { Link } from "@tanstack/react-router";
 import {
   ArrowDown,
   ArrowDownWideNarrow,
+  ArrowLeft,
   ArrowUp,
   BadgeCheck,
+  ChartColumn,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronsUpDown,
+  History,
+  ListFilter,
   Search,
   SearchX,
   Users,
@@ -56,12 +67,8 @@ const SORT_NAMES: Record<AdminUserSort, readonly [desc: string, asc: string]> = 
 export function UserListPage() {
   const logic = useUserListLogic();
   const wide = useWide();
-  const { users, overview } = logic;
+  const { users } = logic;
   const rows = users.data?.users ?? [];
-  const quota =
-    overview.data === undefined
-      ? 0
-      : (overview.data.quotaBytes ?? 0) / Math.max(1, overview.data.users ?? 1);
 
   return (
     <div className="flex flex-col gap-3 pt-4 md:gap-[18px] md:px-9 md:pt-7 md:pb-9">
@@ -69,12 +76,23 @@ export function UserListPage() {
         <h1 className="font-serif text-[24px] leading-none md:text-[30px]">Nutzer</h1>
         {users.dataUpdatedAt > 0 && (
           <span className="text-[12.5px] text-ink/64">
+            {logic.everybody != null && (
+              <span className="max-md:hidden">
+                {counted(logic.everybody, "Konto", "Konten")} ·{" "}
+              </span>
+            )}
             Stand {formatDateTime(users.dataUpdatedAt)}
           </span>
         )}
+        <span className="flex-1" />
+        <Link
+          to="/admin/statistics"
+          className="inline-flex items-center gap-1.5 self-center font-semibold text-[12.5px] hover:underline max-md:hidden"
+        >
+          <ChartColumn size={14} strokeWidth={1.8} aria-hidden />
+          Summen und Verläufe in der Statistik
+        </Link>
       </div>
-
-      <Totals overview={overview.data} failed={overview.isError} />
 
       <div className="flex flex-col gap-2 px-4 md:flex-row md:items-center md:gap-2.5 md:px-0">
         <SearchField
@@ -85,16 +103,33 @@ export function UserListPage() {
           className="h-10 md:h-[38px] md:w-[360px]"
         />
         <div className="flex items-center justify-between gap-3 md:flex-1">
-          <SortField logic={logic} />
-          {users.data !== undefined && (
+          <div className="flex min-w-0 gap-2">
+            <SortField logic={logic} />
+            <FilterMenu
+              logic={logic}
+              label={logic.groups.length === 0 ? "Filter" : `Filter ${logic.groups.length}`}
+              className={cn(
+                "flex h-[34px] flex-none items-center gap-1.5 rounded-lg border px-3 font-semibold text-[13px] md:hidden",
+                logic.groups.length === 0
+                  ? "border-ink/16 bg-surface"
+                  : "border-ink bg-ink text-paper",
+              )}
+            />
+          </div>
+          {users.data !== undefined && logic.term !== undefined && logic.groups.length === 0 && (
             <span className="whitespace-nowrap font-medium text-[12.5px] text-ink/64">
-              {logic.term === undefined
-                ? `${formatCount(users.data.total ?? 0)} Nutzer`
-                : counted(users.data.total ?? 0, "Treffer", "Treffer")}
+              {counted(users.data.total ?? 0, "Treffer", "Treffer")}
             </span>
           )}
+          <span className="ml-auto inline-flex items-center gap-1.5 text-[12px] text-ink/64 max-lg:hidden">
+            <History size={13} strokeWidth={2} aria-hidden className="text-accent" />= Alben schon
+            vor der Registrierung
+          </span>
         </div>
       </div>
+
+      <ActiveFilters logic={logic} />
+      <QuickFilters logic={logic} />
 
       <div
         className={cn(
@@ -119,7 +154,7 @@ export function UserListPage() {
         ) : rows.length === 0 ? (
           <NothingFound logic={logic} />
         ) : wide ? (
-          <UserTable rows={rows} quota={quota} logic={logic} />
+          <UserTable rows={rows} logic={logic} />
         ) : (
           <ul>
             {rows.map((row) => (
@@ -133,78 +168,138 @@ export function UserListPage() {
   );
 }
 
-function Totals({
-  overview,
-  failed,
-}: {
-  readonly overview: AdminOverviewDto | undefined;
-  readonly failed: boolean;
-}) {
-  // Not worth a block of its own: the list below says what is wrong, and works without this.
-  if (failed && overview === undefined) return null;
-  const users = overview?.users ?? 0;
-  const spread = (total: number, most: number) =>
-    users === 0
-      ? ""
-      : `Ø ${formatCount(Math.round(total / users))} · höchstens ${formatCount(most)}`;
-  const tiles: readonly [string, string, string][] =
-    overview === undefined
-      ? []
-      : [
-          [
-            "Nutzer",
-            formatCount(users),
-            `${formatCount(overview.usersWithHandle ?? 0)} mit Handle · ${formatCount(overview.usersWithAvatar ?? 0)} mit Profilbild`,
-          ],
-          [
-            "Alben",
-            formatCount(overview.copies ?? 0),
-            spread(overview.copies ?? 0, overview.mostCopies ?? 0),
-          ],
-          [
-            "Wünsche",
-            formatCount(overview.wishes ?? 0),
-            spread(overview.wishes ?? 0, overview.mostWishes ?? 0),
-          ],
-          [
-            "Fotos",
-            formatCount(overview.photos ?? 0),
-            `von ${counted(overview.usersWithPhotos ?? 0, "Nutzer", "Nutzern")}`,
-          ],
-          [
-            "Speicher",
-            formatSize(overview.storageBytes ?? 0),
-            `von ${formatSize(overview.quotaBytes ?? 0)} Kontingent`,
-          ],
-        ];
+const CHIP =
+  "flex h-[30px] items-center gap-1.5 whitespace-nowrap rounded-full border px-[11px] font-semibold text-[12px]";
 
+/** The four asked for most. On a phone they are in the menu with all the others. */
+function QuickFilters({ logic }: { readonly logic: UserListLogic }) {
   return (
-    <dl className="flex flex-none gap-2 overflow-x-auto px-4 pb-1 md:gap-0 md:overflow-hidden md:rounded-xl md:border md:border-line md:bg-surface md:p-0">
-      {overview === undefined
-        ? SORTS.slice(0, 5).map((key) => (
-            <div key={key} className={TILE}>
-              <Bar className="w-12" />
-              <Bar className="mt-3 h-5 w-16 rounded" />
-              <Bar className="mt-3 h-2 w-28 max-md:hidden" />
-            </div>
-          ))
-        : tiles.map(([label, value, detail]) => (
-            <div key={label} className={TILE}>
-              <dt className={cn(CAPTION, "max-md:text-[9.5px]")}>{label}</dt>
-              <dd className="mt-1 whitespace-nowrap font-serif text-[20px] tabular-nums leading-[1.1] md:mt-1.5 md:text-[28px]">
-                {value}
-              </dd>
-              <dd className="mt-[3px] text-[11.5px] text-ink/64 leading-4 max-md:hidden">
-                {detail}
-              </dd>
-            </div>
-          ))}
-    </dl>
+    <div className="flex flex-wrap items-center gap-1.5 max-md:hidden">
+      {QUICK_GROUPS.map((group) => {
+        const active = logic.groups.includes(group);
+        const count = logic.counts.get(group);
+        return (
+          <button
+            key={group}
+            type="button"
+            aria-pressed={active}
+            onClick={() => logic.toggleGroup(group)}
+            className={cn(
+              CHIP,
+              active ? "border-ink bg-ink text-paper" : "border-ink/16 bg-surface hover:bg-ink/5",
+            )}
+          >
+            {group === "BEFORE_SIGNUP" && <History size={13} strokeWidth={2} aria-hidden />}
+            {groupName(group)}
+            {count !== undefined && (
+              <span className="font-medium opacity-75">{formatCount(count)}</span>
+            )}
+          </button>
+        );
+      })}
+      <FilterMenu
+        logic={logic}
+        label="Weitere Filter"
+        className={cn(CHIP, "border-ink/16 border-dashed text-ink/64")}
+      />
+    </div>
   );
 }
 
-const TILE =
-  "flex-none rounded-[10px] border border-line bg-surface px-3 py-2 md:min-w-0 md:flex-1 md:rounded-none md:border-0 md:border-l md:px-[18px] md:py-3.5 md:first:border-l-0";
+/** A real select under the drawn button, like the one for the order. */
+function FilterMenu({
+  logic,
+  label,
+  className,
+}: {
+  readonly logic: UserListLogic;
+  readonly label: string;
+  readonly className: string;
+}) {
+  return (
+    <span className={cn("relative focus-within:border-ink", className)}>
+      <ListFilter size={13} strokeWidth={1.8} aria-hidden />
+      <span aria-hidden>{label}</span>
+      <select
+        aria-label="Filter hinzufügen oder entfernen"
+        value=""
+        onChange={(event) => logic.toggleGroup(event.target.value as AdminUserGroup)}
+        className="absolute inset-0 cursor-pointer text-[16px] text-ink opacity-0"
+      >
+        <option value="" disabled>
+          Filter wählen
+        </option>
+        {FAMILIES.map((family) => (
+          <optgroup key={family.name} label={family.name}>
+            {family.groups.map(([group, name]) => {
+              const count = logic.counts.get(group);
+              return (
+                <option key={group} value={group}>
+                  {logic.groups.includes(group) ? "✓ " : ""}
+                  {name}
+                  {count === undefined ? "" : ` (${formatCount(count)})`}
+                </option>
+              );
+            })}
+          </optgroup>
+        ))}
+      </select>
+    </span>
+  );
+}
+
+/** What the list is narrowed to, and the ways out of it. */
+function ActiveFilters({ logic }: { readonly logic: UserListLogic }) {
+  if (logic.groups.length === 0) return null;
+  const total = logic.users.data?.total;
+  return (
+    <div className="mx-4 flex flex-wrap items-center gap-x-2.5 gap-y-2 rounded-[10px] border border-accent/25 bg-surface px-3.5 py-2.5 md:mx-0">
+      <ListFilter
+        size={15}
+        strokeWidth={2}
+        aria-hidden
+        className="text-accent-strong max-md:hidden"
+      />
+      <span className="font-semibold text-[12.5px] max-md:sr-only">Gefiltert:</span>
+      {logic.groups.map((group) => (
+        <span
+          key={group}
+          className="inline-flex min-h-7 items-center gap-1 rounded-full bg-accent/10 pr-1 pl-2.5 font-semibold text-[12px] text-accent-strong"
+        >
+          {groupName(group)}
+          <button
+            type="button"
+            aria-label={`Filter ${groupName(group)} entfernen`}
+            onClick={() => logic.toggleGroup(group)}
+            className="flex h-[22px] w-[22px] items-center justify-center rounded-full hover:bg-accent/15"
+          >
+            <X size={13} strokeWidth={2.2} aria-hidden />
+          </button>
+        </span>
+      ))}
+      {total != null && logic.everybody != null && (
+        <span aria-live="polite" className="font-medium text-[12.5px] text-ink/64">
+          {formatCount(total)} von {formatCount(logic.everybody)}
+        </span>
+      )}
+      <span className="flex-1" />
+      <Link
+        to="/admin/statistics"
+        className="inline-flex items-center gap-[5px] font-medium text-[12px] text-ink/64 hover:text-ink max-md:hidden"
+      >
+        <ArrowLeft size={13} strokeWidth={1.8} aria-hidden />
+        Zur Statistik
+      </Link>
+      <button
+        type="button"
+        onClick={logic.clearGroups}
+        className="font-semibold text-[12.5px] underline decoration-ink/16 underline-offset-[3px] hover:decoration-ink"
+      >
+        Alle Filter entfernen
+      </button>
+    </div>
+  );
+}
 
 export function SearchField({
   label,
@@ -304,11 +399,9 @@ const TD = "h-[52px] px-3 font-medium text-[13px] tabular-nums";
 
 function UserTable({
   rows,
-  quota,
   logic,
 }: {
   readonly rows: readonly AdminUserRowDto[];
-  readonly quota: number;
   readonly logic: UserListLogic;
 }) {
   return (
@@ -321,6 +414,9 @@ function UserTable({
             </SortHeader>
             <th scope="col" className={TH}>
               E-Mail
+            </th>
+            <th scope="col" className={TH}>
+              Anmeldung
             </th>
             <SortHeader column="JOINED" logic={logic}>
               Beigetreten
@@ -348,7 +444,7 @@ function UserTable({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <UserRow key={row.person?.id} row={row} quota={quota} />
+            <UserRow key={row.person?.id} row={row} />
           ))}
         </tbody>
       </table>
@@ -396,9 +492,10 @@ function SortHeader({
   );
 }
 
-function UserRow({ row, quota }: { readonly row: AdminUserRowDto; readonly quota: number }) {
+function UserRow({ row }: { readonly row: AdminUserRowDto }) {
   const person = row.person;
   const storage = row.storageBytes ?? 0;
+  const early = earlyCopies(row);
   return (
     <tr className="relative border-line border-b transition-colors hover:bg-ink/3">
       <td className={cn(TD, "max-w-[260px]")}>
@@ -422,23 +519,26 @@ function UserRow({ row, quota }: { readonly row: AdminUserRowDto; readonly quota
       <td className={cn(TD, "max-w-[290px]")}>
         <Email row={row} />
       </td>
+      <td className={cn(TD, "whitespace-nowrap")}>
+        <span className="block text-[12.5px] leading-[17px]">
+          {signupMethod(row) ?? <span className="text-ink/64">unbekannt</span>}
+        </span>
+        <span className="block font-normal text-[11.5px] text-ink/64 leading-4">
+          {signupPlatform(row) ?? "Plattform unbekannt"}
+        </span>
+      </td>
       <td className={cn(TD, "whitespace-nowrap text-ink/64")}>
-        {row.joinedAt != null && formatDate(row.joinedAt)}
-        <span className="block font-normal text-[12px] leading-4">{signupOrigin(row)}</span>
+        <span className="flex items-center gap-1.5">
+          {row.joinedAt != null && formatDate(row.joinedAt)}
+          {early !== null && <EarlyMark label={early} />}
+        </span>
       </td>
       <Amount value={row.copies} />
       <Amount value={row.wishes} />
       <Amount value={row.friends} />
       <Amount value={row.photos} />
-      <td className={cn(TD, "text-right", storage === 0 && "text-ink/45")}>
-        {storage === 0 ? (
-          "0"
-        ) : (
-          <div className="flex items-center justify-end gap-2 whitespace-nowrap">
-            {formatSize(storage)}
-            <Meter share={quota === 0 ? 0 : storage / quota} className="h-1 w-9" />
-          </div>
-        )}
+      <td className={cn(TD, "whitespace-nowrap text-right", storage === 0 && "text-ink/45")}>
+        {storage === 0 ? "0" : formatSize(storage)}
       </td>
       <td className={cn(TD, "text-ink/64")}>
         {row.lastAddedAt != null && formatDate(row.lastAddedAt)}
@@ -448,6 +548,14 @@ function UserRow({ row, quota }: { readonly row: AdminUserRowDto; readonly quota
       </td>
     </tr>
   );
+}
+
+/** "28 von 41 Alben vor der Registrierung hinzugefügt", null when there are none. */
+function earlyCopies(row: AdminUserRowDto): string | null {
+  const before = row.copiesBeforeSignup ?? 0;
+  return before === 0
+    ? null
+    : `${formatCount(before)} von ${counted(row.copies ?? 0, "Album", "Alben")} vor der Registrierung hinzugefügt`;
 }
 
 /** Most of the table is zeros, so they step back and what is there stands out. */
@@ -495,8 +603,10 @@ function Email({ row }: { readonly row: AdminUserRowDto }) {
 function UserCard({ row }: { readonly row: AdminUserRowDto }) {
   const person = row.person;
   const origin = signupOrigin(row);
+  const before = row.copiesBeforeSignup ?? 0;
   const facts = [
-    counted(row.copies ?? 0, "Album", "Alben"),
+    counted(row.copies ?? 0, "Album", "Alben") +
+      (before === 0 ? "" : `, ${formatCount(before)} davon vorher`),
     counted(row.wishes ?? 0, "Wunsch", "Wünsche"),
     counted(row.friends ?? 0, "Freund", "Freunde"),
     ...((row.storageBytes ?? 0) === 0 ? [] : [formatSize(row.storageBytes ?? 0)]),
@@ -519,7 +629,17 @@ function UserCard({ row }: { readonly row: AdminUserRowDto }) {
           )}
         </Link>
         <Email row={row} />
-        <p className="mt-0.5 text-[11.5px] text-ink/64">{facts.join(" · ")}</p>
+        <p className="mt-0.5 flex items-start gap-1 text-[11.5px] text-ink/64 leading-4">
+          {before > 0 && (
+            <History
+              size={12}
+              strokeWidth={2}
+              aria-hidden
+              className="mt-0.5 flex-none text-accent"
+            />
+          )}
+          <span>{facts.join(" · ")}</span>
+        </p>
       </div>
       <div className="flex flex-none flex-col items-end gap-2.5 text-[11.5px] text-ink/64 tabular-nums">
         {row.joinedAt != null && formatDate(row.joinedAt)}
@@ -545,6 +665,34 @@ function NothingFound({ logic }: { readonly logic: UserListLogic }) {
       </StateBlock>
     );
   }
+  if (logic.groups.length > 0) {
+    const parts = [
+      ...logic.groups.map((group) => `„${groupName(group)}“`),
+      ...(logic.term === undefined ? [] : [`die Suche „${logic.term}“`]),
+    ];
+    return (
+      <StateBlock
+        icon={SearchX}
+        title={parts.length === 1 ? "Niemand passt zu diesem Filter" : "Niemand passt zu allem"}
+        action={
+          <span className="flex flex-wrap justify-center gap-2">
+            <button type="button" className={LIGHT_BUTTON} onClick={logic.clearGroups}>
+              Alle Filter entfernen
+            </button>
+            {logic.term !== undefined && (
+              <button type="button" className={LIGHT_BUTTON} onClick={logic.clear}>
+                Nur Suche löschen
+              </button>
+            )}
+          </span>
+        }
+      >
+        {parts.length === 1
+          ? `${parts[0]} trifft auf kein Konto zu.`
+          : `${parts.slice(0, -1).join(", ")} und ${parts[parts.length - 1]} treffen zusammen auf kein Konto zu.`}
+      </StateBlock>
+    );
+  }
   if (logic.term === undefined) {
     return (
       <StateBlock icon={Users} title="Noch keine Nutzer">
@@ -552,8 +700,8 @@ function NothingFound({ logic }: { readonly logic: UserListLogic }) {
       </StateBlock>
     );
   }
-  const overview = logic.overview.data;
-  const without = (overview?.users ?? 0) - (overview?.usersWithHandle ?? 0);
+  const withHandle = logic.counts.get("WITH_HANDLE");
+  const without = withHandle === undefined ? 0 : (logic.everybody ?? 0) - withHandle;
   return (
     <StateBlock
       icon={SearchX}

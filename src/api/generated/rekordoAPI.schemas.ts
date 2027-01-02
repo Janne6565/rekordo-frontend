@@ -1128,17 +1128,13 @@ export type AdminUserRowDtoJoinedAt = string | null;
 
 export type AdminUserRowDtoSignupMethod = string | null;
 
-export type AdminUserRowDtoSignupPlatform =
-  | (typeof AdminUserRowDtoSignupPlatform)[keyof typeof AdminUserRowDtoSignupPlatform]
-  | null;
-
-export const AdminUserRowDtoSignupPlatform = {
-  IOS: "IOS",
-  ANDROID: "ANDROID",
-  WEB: "WEB",
-} as const;
+export type AdminUserRowDtoSignupPlatform = 'IOS' | 'ANDROID' | 'WEB' | null;
 
 export type AdminUserRowDtoCopies = number | null;
+
+export type AdminUserRowDtoCopiesBeforeSignup = number | null;
+
+export type AdminUserRowDtoFirstCopyAt = number | null;
 
 export type AdminUserRowDtoWishes = number | null;
 
@@ -1157,6 +1153,8 @@ export interface AdminUserRowDto {
   signupMethod?: AdminUserRowDtoSignupMethod;
   signupPlatform?: AdminUserRowDtoSignupPlatform;
   copies?: AdminUserRowDtoCopies;
+  copiesBeforeSignup?: AdminUserRowDtoCopiesBeforeSignup;
+  firstCopyAt?: AdminUserRowDtoFirstCopyAt;
   wishes?: AdminUserRowDtoWishes;
   friends?: AdminUserRowDtoFriends;
   photos?: AdminUserRowDtoPhotos;
@@ -1351,6 +1349,8 @@ export type AdminCopyDtoManual = boolean | null;
 
 export type AdminCopyDtoCreatedAt = number | null;
 
+export type AdminCopyDtoUploadedAt = string | null;
+
 export interface AdminCopyDto {
   id?: AdminCopyDtoId;
   releaseId?: AdminCopyDtoReleaseId;
@@ -1375,6 +1375,55 @@ export interface AdminCopyDto {
   hidden?: AdminCopyDtoHidden;
   manual?: AdminCopyDtoManual;
   createdAt?: AdminCopyDtoCreatedAt;
+  uploadedAt?: AdminCopyDtoUploadedAt;
+}
+
+export type AdminStatisticsDtoAt = string | null;
+
+export type AdminStatisticsDtoUsers = number | null;
+
+export type AdminStatisticsDtoUsersWithCopies = number | null;
+
+export type AdminStatisticsDtoCopies = number | null;
+
+export type AdminStatisticsDtoCopiesBeforeSignup = number | null;
+
+export type AdminStatisticsDtoEarliestFirstCopySeconds = number | null;
+
+export type AdminStatisticsDtoGroups = Group[] | null;
+
+export interface AdminStatisticsDto {
+  at?: AdminStatisticsDtoAt;
+  users?: AdminStatisticsDtoUsers;
+  usersWithCopies?: AdminStatisticsDtoUsersWithCopies;
+  copies?: AdminStatisticsDtoCopies;
+  copiesBeforeSignup?: AdminStatisticsDtoCopiesBeforeSignup;
+  earliestFirstCopySeconds?: AdminStatisticsDtoEarliestFirstCopySeconds;
+  groups?: AdminStatisticsDtoGroups;
+}
+
+export type GroupGroup = 'BEFORE_SIGNUP' | 'FIRST_DAYS_BEFORE' | 'FIRST_HOURS_BEFORE' | 'FIRST_MINUTES_BEFORE' | 'FIRST_MINUTES_AFTER' | 'FIRST_HOURS_AFTER' | 'FIRST_DAYS_AFTER' | 'NO_COPIES' | 'COPIES_1_TO_9' | 'COPIES_10_TO_49' | 'COPIES_50_TO_99' | 'COPIES_100_UP' | 'ACTIVE_7_DAYS' | 'ACTIVE_30_DAYS' | 'EMAIL_UNVERIFIED' | 'METHOD_GOOGLE' | 'METHOD_APPLE' | 'METHOD_EMAIL' | 'METHOD_UNKNOWN' | 'PLATFORM_IOS' | 'PLATFORM_ANDROID' | 'PLATFORM_WEB' | 'PLATFORM_UNKNOWN' | 'WITH_HANDLE' | 'WITH_WISHES' | 'WITH_FRIENDS' | 'WITH_PHOTOS' | 'WITH_PUSH' | null;
+
+export type GroupUsers = number | null;
+
+export interface Group {
+  group?: GroupGroup;
+  users?: GroupUsers;
+}
+
+export type AdminWeekDtoStart = string | null;
+
+export type AdminWeekDtoNewUsers = number | null;
+
+export type AdminWeekDtoCopies = number | null;
+
+export type AdminWeekDtoContributors = number | null;
+
+export interface AdminWeekDto {
+  start?: AdminWeekDtoStart;
+  newUsers?: AdminWeekDtoNewUsers;
+  copies?: AdminWeekDtoCopies;
+  contributors?: AdminWeekDtoContributors;
 }
 
 export type AdminSessionDtoName = string | null;
@@ -1434,6 +1483,10 @@ export type AccountDtoAvatarUrl = string | null;
 
 export type AccountDtoCreatedAt = string | null;
 
+export type AccountDtoSignupMethod = string | null;
+
+export type AccountDtoSignupPlatform = 'IOS' | 'ANDROID' | 'WEB' | null;
+
 export interface AccountDto {
   id?: AccountDtoId;
   email?: AccountDtoEmail;
@@ -1441,6 +1494,8 @@ export interface AccountDto {
   handle?: AccountDtoHandle;
   avatarUrl?: AccountDtoAvatarUrl;
   createdAt?: AccountDtoCreatedAt;
+  signupMethod?: AccountDtoSignupMethod;
+  signupPlatform?: AccountDtoSignupPlatform;
 }
 
 export type AccountExportDtoExportedAt = string | null;
@@ -1633,6 +1688,7 @@ client?: string;
 
 export type AdminUsersParams = {
 q?: string;
+group?: AdminUsersGroupItem[];
 sort?: AdminUsersSort;
 descending?: boolean;
 /**
@@ -1645,6 +1701,41 @@ page?: number;
  */
 size?: number;
 };
+
+export type AdminUsersGroupItem = typeof AdminUsersGroupItem[keyof typeof AdminUsersGroupItem];
+
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const AdminUsersGroupItem = {
+  BEFORE_SIGNUP: 'BEFORE_SIGNUP',
+  FIRST_DAYS_BEFORE: 'FIRST_DAYS_BEFORE',
+  FIRST_HOURS_BEFORE: 'FIRST_HOURS_BEFORE',
+  FIRST_MINUTES_BEFORE: 'FIRST_MINUTES_BEFORE',
+  FIRST_MINUTES_AFTER: 'FIRST_MINUTES_AFTER',
+  FIRST_HOURS_AFTER: 'FIRST_HOURS_AFTER',
+  FIRST_DAYS_AFTER: 'FIRST_DAYS_AFTER',
+  NO_COPIES: 'NO_COPIES',
+  COPIES_1_TO_9: 'COPIES_1_TO_9',
+  COPIES_10_TO_49: 'COPIES_10_TO_49',
+  COPIES_50_TO_99: 'COPIES_50_TO_99',
+  COPIES_100_UP: 'COPIES_100_UP',
+  ACTIVE_7_DAYS: 'ACTIVE_7_DAYS',
+  ACTIVE_30_DAYS: 'ACTIVE_30_DAYS',
+  EMAIL_UNVERIFIED: 'EMAIL_UNVERIFIED',
+  METHOD_GOOGLE: 'METHOD_GOOGLE',
+  METHOD_APPLE: 'METHOD_APPLE',
+  METHOD_EMAIL: 'METHOD_EMAIL',
+  METHOD_UNKNOWN: 'METHOD_UNKNOWN',
+  PLATFORM_IOS: 'PLATFORM_IOS',
+  PLATFORM_ANDROID: 'PLATFORM_ANDROID',
+  PLATFORM_WEB: 'PLATFORM_WEB',
+  PLATFORM_UNKNOWN: 'PLATFORM_UNKNOWN',
+  WITH_HANDLE: 'WITH_HANDLE',
+  WITH_WISHES: 'WITH_WISHES',
+  WITH_FRIENDS: 'WITH_FRIENDS',
+  WITH_PHOTOS: 'WITH_PHOTOS',
+  WITH_PUSH: 'WITH_PUSH',
+} as const;
 
 export type AdminUsersSort = typeof AdminUsersSort[keyof typeof AdminUsersSort];
 

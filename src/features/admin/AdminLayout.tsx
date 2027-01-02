@@ -1,7 +1,7 @@
 import { adminLogout } from "@/api/generated/admin-auth/admin-auth";
 import { AdminLogin, AdminStamp, SignInButton } from "@/features/admin/AdminLogin";
 import { ADMIN_KEY, type AdminSessionDto, sessionQuery } from "@/features/admin/adminApi";
-import type { AdminLoginSearch } from "@/features/admin/adminSearch";
+import { type AdminLoginSearch, rememberedList } from "@/features/admin/adminSearch";
 import {
   SessionExpiredContext,
   forgetSession,
@@ -14,8 +14,17 @@ import { LoadError, PANEL } from "@/features/admin/parts";
 import { useSessionClock } from "@/features/admin/useSessionClock";
 import { cn } from "@/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, Outlet, useRouter } from "@tanstack/react-router";
-import { ChevronDown, Clock, Disc3, Eye, LogOut, ShieldCheck } from "lucide-react";
+import { Link, Outlet, useLocation, useRouter } from "@tanstack/react-router";
+import {
+  ChartColumn,
+  ChevronDown,
+  Clock,
+  Disc3,
+  Eye,
+  LogOut,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
@@ -94,9 +103,10 @@ function AdminShell({ session }: { readonly session: AdminSessionDto }) {
           </p>
         )}
         {clock.minutesLeft !== null && !over && <ExpiryBanner minutes={clock.minutesLeft} />}
-        <main className="flex-1">
+        <main className="flex-1 max-md:pb-[calc(54px+var(--spacing-safe))]">
           <Outlet />
         </main>
+        <BottomBar />
         {over && <SessionOver />}
       </div>
     </SessionExpiredContext.Provider>
@@ -126,12 +136,31 @@ function TopBar({ name, busy, onLogout }: TopBarProps) {
         <span className="font-serif text-[17px] md:text-[19px]">Rekordo</span>
         <AdminStamp />
       </Link>
-      <span className="mx-1 hidden h-[22px] w-px bg-[#f4f1ec]/14 md:block" />
-      <span className="hidden items-center gap-1.5 font-medium text-[#f4f1ec]/68 text-[12px] md:flex">
+      <span className="mx-2 hidden h-[22px] w-px bg-[#f4f1ec]/14 md:block" />
+      <nav aria-label="Bereiche" className="hidden gap-[22px] self-stretch md:flex">
+        {useAreas().map(({ to, search, name: area, icon: Icon, active }) => (
+          <Link
+            key={to}
+            to={to}
+            search={search}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "flex items-center gap-[7px] px-1 text-[13.5px]",
+              active
+                ? "font-semibold shadow-[inset_0_-2px_0_#f4f1ec]"
+                : "font-medium text-[#f4f1ec]/68 hover:text-[#f4f1ec]",
+            )}
+          >
+            <Icon size={15} strokeWidth={1.8} aria-hidden />
+            {area}
+          </Link>
+        ))}
+      </nav>
+      <span className="flex-1" />
+      <span className="mr-2.5 hidden items-center gap-1.5 font-medium text-[#f4f1ec]/68 text-[12px] lg:flex">
         <Eye size={14} strokeWidth={1.8} aria-hidden />
         Nur lesen
       </span>
-      <span className="flex-1" />
       <span className="hidden items-center gap-[9px] font-medium text-[13px] md:flex">
         <Initials name={name} />
         {name}
@@ -147,6 +176,48 @@ function TopBar({ name, busy, onLogout }: TopBarProps) {
       </button>
       <AccountMenu name={name} busy={busy} onLogout={onLogout} />
     </header>
+  );
+}
+
+/** Where one can be. A third one needs a line here and nothing else. */
+function useAreas() {
+  const onStatistics = useLocation({
+    select: ({ pathname }) => pathname.startsWith("/admin/statistics"),
+  });
+  return [
+    { to: "/admin", search: rememberedList(), name: "Nutzer", icon: Users, active: !onStatistics },
+    {
+      to: "/admin/statistics",
+      search: {},
+      name: "Statistik",
+      icon: ChartColumn,
+      active: onStatistics,
+    },
+  ] as const;
+}
+
+function BottomBar() {
+  return (
+    <nav
+      aria-label="Bereiche"
+      className="fixed inset-x-0 bottom-0 z-20 flex border-line border-t bg-paper pb-[var(--spacing-safe)] md:hidden"
+    >
+      {useAreas().map(({ to, search, name, icon: Icon, active }) => (
+        <Link
+          key={to}
+          to={to}
+          search={search}
+          aria-current={active ? "page" : undefined}
+          className={cn(
+            "flex h-[54px] flex-1 flex-col items-center justify-center gap-1 text-[11px]",
+            active ? "font-semibold text-ink" : "font-medium text-ink/64",
+          )}
+        >
+          <Icon size={20} strokeWidth={1.8} aria-hidden />
+          {name}
+        </Link>
+      ))}
+    </nav>
   );
 }
 

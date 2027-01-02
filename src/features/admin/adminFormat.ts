@@ -102,17 +102,32 @@ export function providerName(provider: string): string {
   return provider.charAt(0).toUpperCase() + provider.slice(1);
 }
 
-const PLATFORMS = { IOS: "iPhone", ANDROID: "Android", WEB: "Web" } as const;
+const PLATFORMS = { IOS: "iOS", ANDROID: "Android", WEB: "Web" } as const;
 
-/** "iPhone · Google", or as much of it as was recorded. Null for neither. */
+export function signupMethod(row: AdminUserRowDto | null | undefined): string | null {
+  if (row?.signupMethod == null) return null;
+  return row.signupMethod === "email" ? "E-Mail" : providerName(row.signupMethod);
+}
+
+export function signupPlatform(row: AdminUserRowDto | null | undefined): string | null {
+  return row?.signupPlatform == null ? null : PLATFORMS[row.signupPlatform];
+}
+
+/** "Google · iOS", or as much of it as was recorded. Null for neither. */
 export function signupOrigin(row: AdminUserRowDto | null | undefined): string | null {
-  const parts = [
-    row?.signupPlatform == null ? null : PLATFORMS[row.signupPlatform],
-    row?.signupMethod == null
-      ? null
-      : row.signupMethod === "email"
-        ? "E-Mail"
-        : providerName(row.signupMethod),
-  ].filter((part) => part != null);
+  const parts = [signupMethod(row), signupPlatform(row)].filter((part) => part !== null);
   return parts.length === 0 ? null : parts.join(" · ");
+}
+
+const MINUTE = 60_000;
+
+/** "35 Minuten", "4 Stunden", "12 Tage": the largest unit there is at least one of. */
+export function formatSpan(ms: number, short = false): string {
+  const minutes = Math.round(Math.abs(ms) / MINUTE);
+  if (minutes < 1) return short ? "unter 1 Min." : "weniger als 1 Minute";
+  if (minutes < 60) return short ? `${minutes} Min.` : counted(minutes, "Minute", "Minuten");
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return short ? `${hours} Std.` : counted(hours, "Stunde", "Stunden");
+  const days = Math.round(minutes / 60 / 24);
+  return counted(days, "Tag", "Tage");
 }

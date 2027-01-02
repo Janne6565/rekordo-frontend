@@ -15,9 +15,11 @@ import type {
   AdminOverviewDto,
   AdminPhotoDto,
   AdminSessionDto,
+  AdminStatisticsDto,
   AdminUserDetailDto,
   AdminUserPageDto,
   AdminUsersParams,
+  AdminWeekDto,
   AdminWishDto
 } from '../rekordoAPI.schemas';
 
@@ -26,7 +28,7 @@ import { customInstance } from '../../axios-instance';
 
 
   /**
- * @summary All accounts, searched by name, handle or e-mail
+ * @summary All accounts, searched by name, handle or e-mail, in all of the given groups
  */
 export const adminUsers = (
     params?: AdminUsersParams,
@@ -93,6 +95,28 @@ export const adminUserCopies = (
       );
     }
   /**
+ * @summary How the app is used, over all accounts
+ */
+export const adminStatistics = (
+    
+ ) => {
+      return customInstance<AdminStatisticsDto>(
+      {url: `/api/v1/admin/statistics`, method: 'GET'
+    },
+      );
+    }
+  /**
+ * @summary New accounts and added copies by week, from the first to the current one
+ */
+export const adminStatisticsWeeks = (
+    
+ ) => {
+      return customInstance<AdminWeekDto[]>(
+      {url: `/api/v1/admin/statistics/weeks`, method: 'GET'
+    },
+      );
+    }
+  /**
  * @summary Who is signed in to the admin panel
  */
 export const adminSession = (
@@ -132,6 +156,8 @@ export type AdminUserWishlistResult = NonNullable<Awaited<ReturnType<typeof admi
 export type AdminUserPhotosResult = NonNullable<Awaited<ReturnType<typeof adminUserPhotos>>>
 export type AdminUserFriendsResult = NonNullable<Awaited<ReturnType<typeof adminUserFriends>>>
 export type AdminUserCopiesResult = NonNullable<Awaited<ReturnType<typeof adminUserCopies>>>
+export type AdminStatisticsResult = NonNullable<Awaited<ReturnType<typeof adminStatistics>>>
+export type AdminStatisticsWeeksResult = NonNullable<Awaited<ReturnType<typeof adminStatisticsWeeks>>>
 export type AdminSessionResult = NonNullable<Awaited<ReturnType<typeof adminSession>>>
 export type AdminPhotoContentResult = NonNullable<Awaited<ReturnType<typeof adminPhotoContent>>>
 export type AdminOverviewResult = NonNullable<Awaited<ReturnType<typeof adminOverview>>>

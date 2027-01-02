@@ -36,8 +36,8 @@ describe("the address", () => {
 
 describe("where an account came from", () => {
   it("names what was recorded and leaves out what was not", () => {
-    expect(signupOrigin({ signupPlatform: "IOS", signupMethod: "google" })).toBe("iPhone · Google");
-    expect(signupOrigin({ signupPlatform: "WEB", signupMethod: "email" })).toBe("Web · E-Mail");
+    expect(signupOrigin({ signupPlatform: "IOS", signupMethod: "google" })).toBe("Google · iOS");
+    expect(signupOrigin({ signupPlatform: "WEB", signupMethod: "email" })).toBe("E-Mail · Web");
     expect(signupOrigin({ signupPlatform: null, signupMethod: "apple" })).toBe("Apple");
     expect(signupOrigin({})).toBeNull();
   });

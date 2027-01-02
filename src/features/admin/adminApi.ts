@@ -1,6 +1,8 @@
 import {
   adminOverview,
   adminSession,
+  adminStatistics,
+  adminStatisticsWeeks,
   adminUser,
   adminUserCopies,
   adminUserFriends,
@@ -19,8 +21,10 @@ export type {
   AdminPersonDto,
   AdminPhotoDto,
   AdminSessionDto,
+  AdminStatisticsDto,
   AdminUserDetailDto,
   AdminUserRowDto,
+  AdminWeekDto,
   AdminWishDto,
   Entry as AdminFriendEntry,
 } from "@/api/generated/rekordoAPI.schemas";
@@ -78,6 +82,19 @@ export const sessionQuery = queryOptions({
 export const overviewQuery = queryOptions({
   queryKey: [ADMIN_KEY, "overview"],
   queryFn: () => adminOverview(),
+  ...shared,
+});
+
+export const statisticsQuery = queryOptions({
+  queryKey: [ADMIN_KEY, "statistics"],
+  queryFn: () => adminStatistics(),
+  ...shared,
+});
+
+/** Apart from the numbers above, so that either can fail without taking the other along. */
+export const weeksQuery = queryOptions({
+  queryKey: [ADMIN_KEY, "statistics", "weeks"],
+  queryFn: () => adminStatisticsWeeks(),
   ...shared,
 });
 

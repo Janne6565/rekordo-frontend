@@ -13,6 +13,7 @@ import type { ReactNode } from "react";
 /** One copy (4a to 4c), from the side on a desk and from below on a phone. */
 export function AlbumDrawer({
   userId,
+  joinedAt,
   copy,
   copies,
   onSelect,
@@ -20,6 +21,7 @@ export function AlbumDrawer({
   onPhoto,
 }: {
   readonly userId: string;
+  readonly joinedAt: string | null | undefined;
   readonly copy: AdminCopyDto;
   /** The list the arrows walk through. */
   readonly copies: readonly AdminCopyDto[];
@@ -39,7 +41,7 @@ export function AlbumDrawer({
   });
   const photos = useAdminQuery(photosQuery(userId));
   const own = (photos.data ?? []).filter((photo) => photo.copyId === copy.id);
-  const facts = factsOf(copy);
+  const facts = factsOf(copy, joinedAt);
   const pending = isPending(copy);
 
   return (
@@ -112,7 +114,7 @@ export function AlbumDrawer({
                 <dt className="font-medium text-[12.5px] text-ink/64 leading-[18px]">{label}</dt>
                 <dd
                   className={cn(
-                    "break-words font-medium text-[13px] leading-[18px]",
+                    "whitespace-pre-line break-words font-medium text-[13px] leading-[18px]",
                     label === "Katalog-ID" && "break-all font-mono text-[12px]",
                   )}
                 >

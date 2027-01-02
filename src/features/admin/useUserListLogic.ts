@@ -1,9 +1,15 @@
 import {
   type AdminUserSort,
   PAGE_SIZE,
-  overviewQuery,
+  statisticsQuery,
   usersQuery,
 } from "@/features/admin/adminApi";
+import {
+  type AdminUserGroup,
+  joinGroups,
+  readGroups,
+  toggleGroup,
+} from "@/features/admin/adminGroups";
 import {
   type AdminListSearch,
   defaultDirection,
@@ -24,6 +30,7 @@ export function useUserListLogic() {
   const sort = search.sort ?? "JOINED";
   const direction = search.dir ?? defaultDirection(sort);
   const page = search.page ?? 1;
+  const groups = readGroups(search.group);
 
   const [typed, setTyped] = useState(search.q ?? "");
   const settled = useDebouncedSearch(typed.trim(), TYPING_MS);
@@ -34,15 +41,22 @@ export function useUserListLogic() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: only typing starts a new search. The address is read, not watched, or Back would be undone by the field.
   useEffect(() => {
     if (settled !== (search.q ?? ""))
-      go({ ...parseListSearch(search), q: settled || undefined, page: undefined });
+      go({ ...parseListSearch({ ...search }), q: settled || undefined, page: undefined });
   }, [settled]);
 
   useEffect(() => rememberList(search), [search]);
 
-  const overview = useAdminQuery(overviewQuery);
+  const statistics = useAdminQuery(statisticsQuery);
+  const counts = new Map(
+    (statistics.data?.groups ?? []).map(({ group, users: count }) => [group, count ?? 0]),
+  );
+
+  const setGroups = (next: readonly AdminUserGroup[]) =>
+    go({ ...parseListSearch({ ...search }), group: joinGroups(next), page: undefined });
   const users = useAdminQuery(
     usersQuery({
       q: search.q,
+      group: [...groups],
       sort,
       descending: direction === "desc",
       page: page - 1,
@@ -53,6 +67,7 @@ export function useUserListLogic() {
   const orderBy = (nextSort: AdminUserSort, nextDirection: "asc" | "desc") =>
     go({
       q: search.q,
+      group: search.group,
       sort: nextSort === "JOINED" ? undefined : nextSort,
       dir: nextDirection === defaultDirection(nextSort) ? undefined : nextDirection,
     });
@@ -74,10 +89,15 @@ export function useUserListLogic() {
     page,
     pages: Math.max(1, Math.ceil((users.data?.total ?? 0) / PAGE_SIZE)),
     goToPage: (next: number) => {
-      go({ ...parseListSearch(search), page: next === 1 ? undefined : next });
+      go({ ...parseListSearch({ ...search }), page: next === 1 ? undefined : next });
       window.scrollTo({ top: 0 });
     },
-    overview,
+    groups,
+    toggleGroup: (group: AdminUserGroup) => setGroups(toggleGroup(groups, group)),
+    clearGroups: () => setGroups([]),
+    /** Everybody, and how many are in each group. Empty until that is known. */
+    everybody: statistics.data?.users,
+    counts,
     users,
   };
 }

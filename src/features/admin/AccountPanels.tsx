@@ -1,10 +1,28 @@
 import { Meter } from "@/features/admin/UserListPage";
-import type { AdminUserDetailDto } from "@/features/admin/adminApi";
-import { formatDate, formatSize, providerName, signupOrigin } from "@/features/admin/adminFormat";
+import type { AdminUserDetailDto, AdminUserRowDto } from "@/features/admin/adminApi";
+import {
+  counted,
+  formatDate,
+  formatDateTime,
+  formatSize,
+  formatSpan,
+  providerName,
+  signupOrigin,
+} from "@/features/admin/adminFormat";
 import { CAPTION, PANEL, Pill } from "@/features/admin/parts";
 import { useWide } from "@/features/admin/useWide";
 import { cn } from "@/lib/utils";
-import { BadgeCheck, Check, ChevronDown, Copy, Globe, Lock, Minus, Users } from "lucide-react";
+import {
+  BadgeCheck,
+  Check,
+  ChevronDown,
+  Copy,
+  Globe,
+  History,
+  Lock,
+  Minus,
+  Users,
+} from "lucide-react";
 import { type ReactNode, useState } from "react";
 
 const VISIBILITY = {
@@ -84,7 +102,10 @@ function Account({ detail }: { readonly detail: AdminUserDetailDto }) {
           )}
         </span>
       </Row>
-      <Row label="Beigetreten">{summary?.joinedAt != null && formatDate(summary.joinedAt)}</Row>
+      <Row label="Beigetreten">
+        {summary?.joinedAt != null && formatDateTime(summary.joinedAt)}
+        <FirstAlbum summary={summary} />
+      </Row>
       <Row label="Registriert über">{signupOrigin(summary) ?? "unbekannt"}</Row>
       <Row label="Anmeldearten">{ways.length === 0 ? "keine" : ways.join(" · ")}</Row>
       <Row label="Speicher">
@@ -102,6 +123,39 @@ function Account({ detail }: { readonly detail: AdminUserDetailDto }) {
         <CopyableId id={summary?.person?.id ?? ""} />
       </Row>
     </dl>
+  );
+}
+
+/**
+ * When the first album came, measured against the account. The app keeps records without an
+ * account and sends them up after signing up, so albums older than the account are no mistake.
+ */
+function FirstAlbum({ summary }: { readonly summary: AdminUserRowDto | null | undefined }) {
+  const copies = summary?.copies ?? 0;
+  const before = summary?.copiesBeforeSignup ?? 0;
+  const quiet = "mt-1 font-normal text-[12px] text-ink/64 leading-[17px]";
+  if (copies === 0) return <p className={quiet}>Noch kein Album.</p>;
+  if (summary?.firstCopyAt == null || summary.joinedAt == null) return null;
+  const span = formatSpan(summary.firstCopyAt - Date.parse(summary.joinedAt));
+  if (before === 0) return <p className={quiet}>Erstes Album {span} nach der Registrierung.</p>;
+  return (
+    <div className="mt-1.5 flex items-start gap-1.5 rounded-lg bg-accent/10 px-2.5 py-2 text-[12px] text-accent-strong leading-[17px]">
+      <History size={14} strokeWidth={2} aria-hidden className="mt-px flex-none" />
+      <p>
+        <b>
+          {before === copies
+            ? copies === 1
+              ? "Das einzige Album"
+              : `Alle ${counted(copies, "Album", "Alben")}`
+            : `${before} von ${counted(copies, "Album", "Alben")}`}{" "}
+          schon vorher hinzugefügt
+        </b>
+        , das erste am {formatDate(summary.firstCopyAt)}, {span} vor der Registrierung.{" "}
+        <span className="font-normal text-ink">
+          Ohne Konto auf dem Gerät gesammelt und danach hochgeladen.
+        </span>
+      </p>
+    </div>
   );
 }
 

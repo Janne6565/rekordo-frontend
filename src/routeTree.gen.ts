@@ -22,6 +22,7 @@ import { Route as AccountIndexRouteImport } from './routes/account.index'
 import { Route as AccountEmailRouteImport } from './routes/account.email'
 import { Route as AccountStorageRouteImport } from './routes/account.storage'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminStatisticsRouteImport } from './routes/admin.statistics'
 import { Route as ConfirmTokenRouteImport } from './routes/confirm.$token'
 import { Route as FriendsIndexRouteImport } from './routes/friends.index'
 import { Route as LegalDocRouteImport } from './routes/legal.$doc'
@@ -100,6 +101,13 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any).lazy(() => import('./routes/admin.index.lazy').then((d) => d.Route))
+const AdminStatisticsRoute = AdminStatisticsRouteImport.update({
+  id: '/statistics',
+  path: '/statistics',
+  getParentRoute: () => AdminRoute,
+} as any).lazy(() =>
+  import('./routes/admin.statistics.lazy').then((d) => d.Route),
+)
 const ConfirmTokenRoute = ConfirmTokenRouteImport.update({
   id: '/confirm/$token',
   path: '/confirm/$token',
@@ -174,6 +182,7 @@ export interface FileRoutesByFullPath {
   '/$handle/wishlist': typeof HandleWishlistRoute
   '/account/email': typeof AccountEmailRoute
   '/account/storage': typeof AccountStorageRoute
+  '/admin/statistics': typeof AdminStatisticsRoute
   '/confirm/$token': typeof ConfirmTokenRoute
   '/legal/$doc': typeof LegalDocRoute
   '/legal/data': typeof LegalDataRoute
@@ -200,6 +209,7 @@ export interface FileRoutesByTo {
   '/$handle/wishlist': typeof HandleWishlistRoute
   '/account/email': typeof AccountEmailRoute
   '/account/storage': typeof AccountStorageRoute
+  '/admin/statistics': typeof AdminStatisticsRoute
   '/confirm/$token': typeof ConfirmTokenRoute
   '/legal/$doc': typeof LegalDocRoute
   '/legal/data': typeof LegalDataRoute
@@ -228,6 +238,7 @@ export interface FileRoutesById {
   '/$handle/wishlist': typeof HandleWishlistRoute
   '/account/email': typeof AccountEmailRoute
   '/account/storage': typeof AccountStorageRoute
+  '/admin/statistics': typeof AdminStatisticsRoute
   '/confirm/$token': typeof ConfirmTokenRoute
   '/legal/$doc': typeof LegalDocRoute
   '/legal/data': typeof LegalDataRoute
@@ -257,6 +268,7 @@ export interface FileRouteTypes {
     | '/$handle/wishlist'
     | '/account/email'
     | '/account/storage'
+    | '/admin/statistics'
     | '/confirm/$token'
     | '/legal/$doc'
     | '/legal/data'
@@ -283,6 +295,7 @@ export interface FileRouteTypes {
     | '/$handle/wishlist'
     | '/account/email'
     | '/account/storage'
+    | '/admin/statistics'
     | '/confirm/$token'
     | '/legal/$doc'
     | '/legal/data'
@@ -310,6 +323,7 @@ export interface FileRouteTypes {
     | '/$handle/wishlist'
     | '/account/email'
     | '/account/storage'
+    | '/admin/statistics'
     | '/confirm/$token'
     | '/legal/$doc'
     | '/legal/data'
@@ -446,6 +460,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/statistics': {
+      id: '/admin/statistics'
+      path: '/statistics'
+      fullPath: '/admin/statistics'
+      preLoaderRoute: typeof AdminStatisticsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/confirm/$token': {
       id: '/confirm/$token'
       path: '/confirm/$token'
@@ -534,11 +555,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminStatisticsRoute: typeof AdminStatisticsRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminUsersUserIdRoute: typeof AdminUsersUserIdRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminStatisticsRoute: AdminStatisticsRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminUsersUserIdRoute: AdminUsersUserIdRoute,
 }
